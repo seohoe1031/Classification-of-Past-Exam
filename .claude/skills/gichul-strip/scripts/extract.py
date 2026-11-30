@@ -118,6 +118,9 @@ if date is None and title:
         date = f'20{m.group(1)}-{m.group(2)}-{m.group(3)}'
 print('title:', title, '| date:', date)
 head_ids = {id(h) for h in head}
+# some sources repeat the title + 시험일자 header on every page: treat those as header too
+head_ids |= {id(l) for l in lines if l['page'] > 0 and (
+    (title and l['t'].strip() == title) or re.match(r'^\s*시험일자?\s*:', l['t']))}
 
 
 def is_marked(l, choice_size):

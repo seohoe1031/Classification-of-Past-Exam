@@ -1,0 +1,432 @@
+{
+ "exam": {
+  "id": "220513_본2_정신건강의학_정답",
+  "subject": "정신건강의학",
+  "title": "220513 본2 정신건강의학",
+  "date": "2022-05-13",
+  "year": 2022,
+  "source": "_자동관리/원본/정신건강의학/220513_본2_정신건강의학_정답.pdf"
+ },
+ "questions": {
+  "1": {
+   "lecture": "34",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 급식 및 섭식장애"
+  },
+  "2": {
+   "lecture": "22",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신신체의학·자문조정정신의학"
+  },
+  "3": {
+   "lecture": "29",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 해리장애·성장애·성도착장애"
+  },
+  "4": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.55 일치"
+  },
+  "5": {
+   "lecture": "24",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신체질환에 동반되는 정신질환"
+  },
+  "6": {
+   "lecture": "39",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.8 일치"
+  },
+  "7": {
+   "lecture": "34",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 급식 및 섭식장애"
+  },
+  "8": {
+   "lecture": "29",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 해리장애·성장애·성도착장애"
+  },
+  "9": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.55 일치"
+  },
+  "10": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.145 일치"
+  },
+  "11": {
+   "lecture": "22",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신신체의학·자문조정정신의학"
+  },
+  "12": {
+   "lecture": "34",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 급식 및 섭식장애"
+  },
+  "13": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.55 일치"
+  },
+  "14": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.19 일치"
+  },
+  "15": {
+   "lecture": "46",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인지행동치료"
+  },
+  "16": {
+   "lecture": "07",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1023 p.56 일치"
+  },
+  "17": {
+   "lecture": "28",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 응급"
+  },
+  "18": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.81 일치"
+  },
+  "19": {
+   "lecture": "42",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.21 일치"
+  },
+  "20": {
+   "lecture": "28",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 응급"
+  },
+  "21": {
+   "lecture": "24",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신체질환에 동반되는 정신질환"
+  },
+  "22": {
+   "lecture": "46",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인지행동치료"
+  },
+  "23": {
+   "lecture": "46",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인지행동치료"
+  },
+  "24": {
+   "lecture": "37",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1103 p.60 일치"
+  },
+  "25": {
+   "lecture": "28",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 응급"
+  },
+  "26": {
+   "lecture": "22",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신신체의학·자문조정정신의학"
+  },
+  "27": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.109 일치"
+  },
+  "28": {
+   "lecture": "38",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 파괴적 충동조절 및 품행장애"
+  },
+  "29": {
+   "lecture": "25",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신체증상 및 관련장애"
+  },
+  "30": {
+   "lecture": "51",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 성격장애 · 필기 1104 p.17 일치"
+  },
+  "31": {
+   "lecture": "42",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.4 일치"
+  },
+  "32": {
+   "lecture": "25",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신체증상 및 관련장애"
+  },
+  "33": {
+   "lecture": "51",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 성격장애 · 필기 1104 p.17 일치"
+  },
+  "34": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.133 일치"
+  },
+  "35": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.39 일치"
+  },
+  "36": {
+   "lecture": "25",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신체증상 및 관련장애"
+  },
+  "37": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.137 일치"
+  },
+  "38": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.96 일치"
+  },
+  "39": {
+   "lecture": "51",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 성격장애 · 필기 1104 p.17 일치"
+  },
+  "40": {
+   "lecture": "51",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 성격장애 · 필기 1104 p.17 일치"
+  },
+  "41": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.60 일치"
+  },
+  "42": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.7 일치"
+  },
+  "43": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.145 일치"
+  },
+  "44": {
+   "lecture": "51",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 성격장애 · 필기 1104 p.14 일치"
+  },
+  "45": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.9 일치"
+  },
+  "46": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.81 일치"
+  },
+  "47": {
+   "lecture": "42",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.3 일치"
+  },
+  "48": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.55 일치"
+  },
+  "49": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.17 일치"
+  },
+  "50": {
+   "lecture": "51",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 성격장애 · 필기 1104 p.17 일치"
+  },
+  "51": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.56 일치"
+  },
+  "52": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.107 일치"
+  },
+  "53": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.51 일치"
+  },
+  "54": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.25 일치"
+  },
+  "55": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.52 일치"
+  },
+  "56": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.23 일치"
+  },
+  "57": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.99 일치"
+  },
+  "58": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.37 일치"
+  },
+  "59": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.39 일치"
+  },
+  "60": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.107 일치"
+  }
+ }
+}
