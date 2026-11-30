@@ -1,0 +1,663 @@
+{
+ "exam": {
+  "id": "220429_본2_정신건강의학_정답",
+  "subject": "정신건강의학",
+  "title": "220429 본2 정신건강의학",
+  "date": "2022-04-29",
+  "year": 2022,
+  "source": "_자동관리/원본/정신건강의학/220429_본2_정신건강의학_정답.pdf"
+ },
+ "questions": {
+  "1": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.50 일치"
+  },
+  "2": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.145 일치"
+  },
+  "3": {
+   "lecture": "17",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 양극성 관련장애 · 필기 1024 p.24 일치"
+  },
+  "4": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.145 일치"
+  },
+  "5": {
+   "lecture": "10",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 면담 및 평가"
+  },
+  "6": {
+   "lecture": "09",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 진단분류체계·정신병리 · 필기 1022 p.38 일치"
+  },
+  "7": {
+   "lecture": "12",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1022 p.2 일치"
+  },
+  "8": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.55 일치"
+  },
+  "9": {
+   "lecture": "17",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 양극성 관련장애 · 필기 1024 p.7 일치"
+  },
+  "10": {
+   "lecture": "11",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신의학적 검사"
+  },
+  "11": {
+   "lecture": "10",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 면담 및 평가"
+  },
+  "12": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.67 일치"
+  },
+  "13": {
+   "lecture": "01",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신의학의 역사"
+  },
+  "14": {
+   "lecture": "10",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 면담 및 평가"
+  },
+  "15": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.145 일치"
+  },
+  "16": {
+   "lecture": "12",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1022 p.2 일치"
+  },
+  "17": {
+   "lecture": "11",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신의학적 검사"
+  },
+  "18": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.67 일치"
+  },
+  "19": {
+   "lecture": "17",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 양극성 관련장애 · 필기 1024 p.7 일치"
+  },
+  "20": {
+   "lecture": "10",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신과적 면담 및 평가"
+  },
+  "21": {
+   "lecture": "01",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신의학의 역사"
+  },
+  "22": {
+   "lecture": "09",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 진단분류체계·정신병리 · 필기 1022 p.11 일치"
+  },
+  "23": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.82 일치"
+  },
+  "24": {
+   "lecture": "07",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1023 p.9 일치"
+  },
+  "25": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.13 일치"
+  },
+  "26": {
+   "lecture": "09",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 진단분류체계·정신병리 · 필기 1022 p.13 일치"
+  },
+  "27": {
+   "lecture": "47",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 소아청소년 정신의학 · 필기 1104 p.127 일치"
+  },
+  "28": {
+   "lecture": "17",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 양극성 관련장애 · 필기 1024 p.23 일치"
+  },
+  "29": {
+   "lecture": "07",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1023 p.45 일치"
+  },
+  "30": {
+   "lecture": "15",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1024 p.18 일치"
+  },
+  "31": {
+   "lecture": "15",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1024 p.15 일치"
+  },
+  "32": {
+   "lecture": "02",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인간정신의 발달 · 필기 1023 p.24 일치"
+  },
+  "33": {
+   "lecture": "17",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 양극성 관련장애 · 필기 1024 p.53 일치"
+  },
+  "34": {
+   "lecture": "15",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1024 p.15 일치"
+  },
+  "35": {
+   "lecture": "15",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1024 p.40 일치"
+  },
+  "36": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.108 일치"
+  },
+  "37": {
+   "lecture": "07",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1023 p.46 일치"
+  },
+  "38": {
+   "lecture": "17",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 양극성 관련장애 · 필기 1024 p.38 일치"
+  },
+  "39": {
+   "lecture": "15",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1024 p.19 일치"
+  },
+  "40": {
+   "lecture": "04",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 조현병 스펙트럼장애 · 필기 1023 p.22 일치"
+  },
+  "41": {
+   "lecture": "02",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인간정신의 발달 · 필기 1023 p.38 일치"
+  },
+  "42": {
+   "lecture": "40",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 약물치료·생물학적 치료 · 필기 1103 p.145 일치"
+  },
+  "43": {
+   "lecture": "21",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1103 p.2 일치"
+  },
+  "44": {
+   "lecture": "06",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 기타 정신병적 장애 · 필기 1027 p.8 일치"
+  },
+  "45": {
+   "lecture": "26",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 불안장애 · 필기 1028 p.7 일치"
+  },
+  "46": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.50 일치"
+  },
+  "47": {
+   "lecture": "03",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인간정신의 발달 · 필기 1023 p.5 일치"
+  },
+  "48": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.44 일치"
+  },
+  "49": {
+   "lecture": "26",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 불안장애 · 필기 1028 p.7 일치"
+  },
+  "50": {
+   "lecture": "06",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 기타 정신병적 장애 · 필기 1027 p.11 일치"
+  },
+  "51": {
+   "lecture": "21",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1103 p.4 일치"
+  },
+  "52": {
+   "lecture": "44",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신사회심리적 치료(정신분석·정신치료) · 필기 1104 p.6 일치"
+  },
+  "53": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.6 일치"
+  },
+  "54": {
+   "lecture": "26",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 불안장애 · 필기 1028 p.19 일치"
+  },
+  "55": {
+   "lecture": "03",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 인간정신의 발달 · 필기 1023 p.22 일치"
+  },
+  "56": {
+   "lecture": "21",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 우울장애 · 필기 1103 p.7 일치"
+  },
+  "57": {
+   "lecture": "06",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 기타 정신병적 장애 · 필기 1027 p.27 일치"
+  },
+  "58": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.9 일치"
+  },
+  "59": {
+   "lecture": "04",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 조현병 스펙트럼장애 · 필기 1023 p.6 일치"
+  },
+  "60": {
+   "lecture": "36",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1031 p.39 일치"
+  },
+  "61": {
+   "lecture": "19",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 외상 및 스트레스 관련장애(PTSD)"
+  },
+  "62": {
+   "lecture": "26",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 불안장애 · 필기 1028 p.7 일치"
+  },
+  "63": {
+   "lecture": "36",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1031 p.24 일치"
+  },
+  "64": {
+   "lecture": "04",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 조현병 스펙트럼장애 · 필기 1023 p.8 일치"
+  },
+  "65": {
+   "lecture": "19",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 외상 및 스트레스 관련장애(PTSD)"
+  },
+  "66": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.9 일치"
+  },
+  "67": {
+   "lecture": "19",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 외상 및 스트레스 관련장애(PTSD)"
+  },
+  "68": {
+   "lecture": "19",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 외상 및 스트레스 관련장애(PTSD)"
+  },
+  "69": {
+   "lecture": "04",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 조현병 스펙트럼장애 · 필기 1023 p.5 일치"
+  },
+  "70": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.19 일치"
+  },
+  "71": {
+   "lecture": "32",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 수면-각성장애 · 필기 1031 p.11 일치"
+  },
+  "72": {
+   "lecture": "43",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1105 p.2 일치"
+  },
+  "73": {
+   "lecture": "14",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 조현병 스펙트럼장애 · 필기 1027 p.8 일치"
+  },
+  "74": {
+   "lecture": "36",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1031 p.42 일치"
+  },
+  "75": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.40 일치"
+  },
+  "76": {
+   "lecture": "36",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) (필기 신경인지: 치매 사례) · 필기 1031 p.31 일치"
+  },
+  "77": {
+   "lecture": "06",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 기타 정신병적 장애 · 필기 1027 p.29 일치"
+  },
+  "78": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.101 일치"
+  },
+  "79": {
+   "lecture": "14",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 조현병 스펙트럼장애 · 필기 1027 p.23 일치"
+  },
+  "80": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.59 일치"
+  },
+  "81": {
+   "lecture": "37",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1103 p.16 일치"
+  },
+  "82": {
+   "lecture": "20",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 강박 및 관련장애"
+  },
+  "83": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.80 일치"
+  },
+  "84": {
+   "lecture": "35",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1105 p.67 일치"
+  },
+  "85": {
+   "lecture": "43",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1105 p.44 일치"
+  },
+  "86": {
+   "lecture": "30",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 물질 관련 및 중독성 장애 · 필기 1029 p.65 일치"
+  },
+  "87": {
+   "lecture": "20",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 강박 및 관련장애"
+  },
+  "88": {
+   "lecture": "36",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1031 p.31 일치"
+  },
+  "89": {
+   "lecture": "20",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 강박 및 관련장애"
+  },
+  "90": {
+   "lecture": "07",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 정신장애의 신경생물학 · 필기 1023 p.9 일치"
+  },
+  "91": {
+   "lecture": "43",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1105 p.54 일치"
+  },
+  "92": {
+   "lecture": "43",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1105 p.34 일치"
+  },
+  "93": {
+   "lecture": "36",
+   "by": "내용",
+   "author": null,
+   "candidates": [],
+   "note": "주제 신경인지장애(섬망·치매) · 필기 1031 p.31 일치"
+  }
+ }
+}
