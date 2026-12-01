@@ -1857,4 +1857,3 @@ OK. Now we're going to do the same thing. Can you tell me what you see when you 
 465
 00:52:13,350 --> 00:52:16,930
 여기까지 마치도록 할게요.
-
