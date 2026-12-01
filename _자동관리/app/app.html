@@ -3328,15 +3328,11 @@ window.APPX=(function(){
 
   function openUpload({kind, mode, subject:s, lecture:l, again, stage}){
     const isStudy=kind==='study', now=mode==='now';
-    let st=stage==='pre'?'pre':'post';
+    const st='post';                                  // 수업 전판은 만들지 않음 (2026-12-01 사용자 결정) — 항상 올해 필기로 수업 후판
     const have=(l&&l.notes)||[];
     const folder=l?(l.dir||l.folder):'';
     const title=isStudy?`${l.id} ${l.show||l.name} 학습자료`:`${s.name} 기출 정리`;
     const body=isStudy?`
-      <div class="ax-stage" role="radiogroup" aria-label="단계">
-        <label><input type="radio" name="ax-stage" value="pre"${st==='pre'?' checked':''}><b>수업 전</b><span>작년(${YEAR-1}) 필기 + 기출 → 1부 설명 · 2부 기출</span></label>
-        <label><input type="radio" name="ax-stage" value="post"${st==='post'?' checked':''}><b>수업 후</b><span>올해(${YEAR}) 필기로 ${l&&l.stage==='pre'?'수업 전판을 ':''}보충 → 3부 연습문제까지</span></label>
-      </div>
       <p class="ax-msg">${now?'올린 필기본으로 GitHub에서 Claude가 바로 만듭니다. 끝나면 「요청 현황」과 GitHub 이슈에 링크가 달립니다(보통 20–60분).':'필기본을 저장소에 올린 뒤 내 Claude Code를 엽니다. 거기서 보내기를 누르면 내 Claude 구독으로 만들어집니다.'}</p>
       <div class="ax-f"><label for="ax-f1" id="ax-l1"></label><input id="ax-f1" type="file" accept=".pdf,.png,.jpg,.jpeg,.md,.docx,.pptx"><small id="ax-s1"></small></div>
       <div class="ax-f"><label for="ax-f2" id="ax-l2"></label><input id="ax-f2" type="file" accept=".pdf,.png,.jpg,.jpeg,.md,.docx,.pptx"></div>
@@ -3357,7 +3353,6 @@ window.APPX=(function(){
       w.body.querySelector('#ax-l2').textContent=st==='pre'?`올해(${YEAR}) 필기본 (벌써 있으면)`:`작년(${YEAR-1}) 필기본 (있으면${have.includes(String(YEAR-1))?' · 이미 올라와 있음':''})`;
       const go=w.acts.querySelector('#ax-go'); if(go&&now) go.textContent=st==='pre'?'올리고 수업 전 자료 만들기':'올리고 수업 후 자료 만들기';
     }
-    w.body.querySelectorAll('input[name=ax-stage]').forEach(r=>r.onchange=()=>{ st=r.value; paintStage(); });
     paintStage();
     let uploaded=false;
     w.acts.querySelector('#ax-go').onclick=async()=>{
@@ -3626,13 +3621,7 @@ window.S3=(function(){
   const issueURL=(tpl,title,fields)=>GH+'/issues/new?template='+tpl+'&title='+encodeURIComponent(title)+
     Object.entries(fields).map(([k,v])=>'&'+k+'='+encodeURIComponent(v)).join('');
   const STAGE_OPT={pre:'수업 전 — 작년 필기 + 기출 (1부 설명 · 2부 기출)', post:'수업 후 — 올해 필기로 보충 + 3부 연습문제'};
-  /* 처음 만들 때: 수업 날짜가 아직 안 왔으면 수업 전, 지났으면 수업 후. 수업 전판이 있으면 수업 후 */
-  function defStage(l){
-    if(l.stage==='pre') return 'post';
-    if(l.stage==='post') return 'post';
-    const ds=DATES[l.cid+'|'+l.id]||[];
-    return ds.length && ds[0].iso>todayISO() ? 'pre' : 'post';
-  }
+  function defStage(){ return 'post'; }               // 수업 전판은 더 만들지 않음 (2026-12-01)
   const studyURL=(s,l)=>issueURL('study.yml',`@claude 학습자료(${defStage(l)==='pre'?'수업 전':'수업 후'}): ${s.subject} ${l.id} ${l.name}`,{subject:s.subject, lecture:`${l.id} ${l.name}`, stage:STAGE_OPT[defStage(l)]});
   const gichulURL=s=>issueURL('gichul.yml',`@claude 기출 정리: ${s.subject}`,{subject:s.subject});
   /* 누른 사람의 Claude Code 를 이 저장소 + 요청 문장으로 열기 (보내기는 사람이 누름) */
