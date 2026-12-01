@@ -101,6 +101,7 @@ def save_state(st, dry):
     st['updated'] = dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M')
     st['bundles'].sort(key=lambda b: (b['sem'], b['no'], b['order'], b.get('part', 0)))
     text = json.dumps(st, ensure_ascii=False, indent=1) + '\n'
+    (ROOT / STATE).parent.mkdir(parents=True, exist_ok=True)     # sparse 로 받으면 파일이 아직 없을 때 폴더도 없다
     (ROOT / STATE).write_text(text, 'utf-8')
     if dry: return
     run('git', 'add', '--sparse', STATE)
@@ -111,6 +112,7 @@ def save_state(st, dry):
             return
         run('git', 'fetch', '-q', '--depth=1', 'origin', 'main')       # 다른 커밋이 먼저 들어옴 → 그 위에 다시
         run('git', 'reset', '-q', '--hard', 'origin/main')
+        (ROOT / STATE).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / STATE).write_text(text, 'utf-8')
         run('git', 'add', '--sparse', STATE); run('git', 'commit', '-q', '-m', '전체 내려받기 압축 목록')
     raise SystemExit('목록을 푸시하지 못함')
