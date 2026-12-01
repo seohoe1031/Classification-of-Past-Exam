@@ -1,0 +1,73 @@
+# 저장소 자료를 구글 드라이브에 「학기 / 과목 / 종류」 폴더로 복사한다 (_자동관리/tools/drive_sync.py)
+# 앱 「전체 내려받기」 창이 _자동관리/app/downloads.json 의 폴더 링크로 드라이브를 연다.
+# 바뀐 묶음만 복사한다. Claude 를 쓰지 않아 구독 사용량이 들지 않는다.
+# 처음 한 번: 저장소 Settings → Secrets and variables → Actions 에 RCLONE_CONFIG (rclone.conf 내용, 리모트 이름 gdrive). 없으면 아무것도 하지 않고 끝난다.
+name: 드라이브에 복사
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '문제지/**'
+      - '해설지/**'
+      - '학습자료/**'
+      - '자료실/**'
+      - '1학기/**'
+      - '!1학기/내려받기.json'
+      - '_자동관리/tools/drive_sync.py'
+      - '.github/workflows/drive-sync.yml'
+  workflow_run:
+    workflows: ['앱 현황 갱신', '문제지·해설지 PDF 만들기', '1학기 자료 정리']   # 워크플로가 올린 커밋은 push 로 이 워크플로를 깨우지 못해서
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: drive-sync
+  cancel-in-progress: false            # 도는 중이면 끝나고 마지막 것 하나만 이어서 돈다
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      RCLONE_CONFIG_TEXT: ${{ secrets.RCLONE_CONFIG }}
+      DRIVE_ROOT: ${{ vars.DRIVE_ROOT || '본과 1학년 자료' }}
+    steps:
+      - name: 드라이브 연결 확인
+        id: has
+        run: |
+          if [ -z "$RCLONE_CONFIG_TEXT" ]; then echo "RCLONE_CONFIG 가 아직 없어 건너뜁니다."; echo "ok=no" >> "$GITHUB_OUTPUT"; else echo "ok=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 디스크 비우기
+        if: steps.has.outputs.ok == 'yes'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
+
+      - uses: actions/checkout@v5
+        if: steps.has.outputs.ok == 'yes'
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /_자동관리/tools/
+            /_자동관리/app/downloads.json
+            /1학기/목록.json
+
+      - name: 준비
+        if: steps.has.outputs.ok == 'yes'
+        run: |
+          git config --global core.quotepath false
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+          mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONFIG_TEXT" > ~/.config/rclone/rclone.conf && chmod 600 ~/.config/rclone/rclone.conf
+          rclone version | head -1
+
+      - name: 드라이브에 복사
+        if: steps.has.outputs.ok == 'yes'
+        run: python3 _자동관리/tools/drive_sync.py sync
