@@ -672,7 +672,6 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
               <input id="g-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="수업 번호나 이름 검색 (예: 급성 복통, 32)">
               <button class="clear" id="g-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
             </div>
-            <button type="button" class="dl-open" data-dl-open>⬇ 전체 내려받기</button>
           </div>
           <div class="chips" id="g-chips" role="group" aria-label="과목 선택"></div>
           <div class="chips s2-jump" id="g-jump" aria-label="수업 바로가기" hidden></div>
@@ -741,7 +740,6 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
       <p class="crumb">KNU MED &nbsp;›&nbsp; <span>본1 1학기 · 자료 정리</span></p>
       <h2 class="s1-title">1학기 자료</h2>
       <p class="subtitle">올린 폴더 그대로 과목 번호순으로 모았어요. 과목마다 「과목 전체 내려받기」로 한 번에 받을 수 있어요(로그인 없이도).</p>
-      <p><button type="button" class="dl-open" data-dl-open data-dl-sem="1">⬇ 종류별·학기 전체 내려받기</button></p>
       <div class="d1-up" id="d1-up" hidden></div>
       <div class="d1-stats" id="d1-stats"></div>
     </div>
@@ -3706,7 +3704,6 @@ window.S3=(function(){
           s.exams.length&&a(tree(sDir(s,'문제지')),'문제지 폴더'),
           (s.lectures.some(l=>l.s))&&a(tree(sDir(s,'학습자료')),'학습자료 폴더'),
           ...(s.mine_all||[]).map(p=>a(blob(p),'<span class="g-tag">내 자료</span>'+h(mineLabel(p)),'g-link g-mine',p)),
-          `<button type="button" class="g-link dl-link" data-dl-open="${h(((s.updir||'').match(/(\d+)\. /)||[])[1]||'')}" data-dl-sem="${s.sem||2}">⬇ 과목 전체 내려받기</button>`,
           a(tree(s.jaryo||('자료실/'+s.subject)),'자료실 폴더'),          // 누구나 열어 보고, 정리본은 거기서 Upload files
           GUEST?'':APPM?(OWNER()&&upBtn('gichul','now',s,null,'기출 정리 바로 맡기기','g-make g-now')):(CAN&&a(gichulURL(s),'기출 정리 바로 맡기기','g-make g-now')),
           GUEST?'':APPM?upBtn('gichul','mine',s,null,'내 Claude로 기출 정리','g-make'):a(codeURL(gichulPrompt(s)),'내 Claude로 기출 정리','g-make'),
@@ -4627,111 +4624,6 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
   .kn-au .kn-hint.on{color:#6fd3c8}
 }
 </style>
-<style>
-.dl-open{font:inherit; font-size:14px; font-weight:600; min-height:40px; padding:4px 14px; border:1px solid var(--theory); border-radius:999px; background:var(--theory); color:var(--sheet); cursor:pointer; white-space:nowrap}
-.rvw button.g-link.dl-link{font:inherit; font-size:14px; font-weight:600; cursor:pointer}
-dialog.dl{width:min(620px,calc(100vw - 24px))}
-dialog.dl .dl-in{display:flex; flex-direction:column; max-height:calc(100dvh - 48px)}
-dialog.dl .dl-hd{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 4px}
-dialog.dl .dl-hd strong{font-size:18px}
-dialog.dl .dl-x{font:inherit; font-size:22px; line-height:1; border:0; background:none; color:inherit; padding:4px 8px; cursor:pointer}
-dialog.dl .dl-sub{margin:0 18px 6px; font-size:13px; color:var(--muted); line-height:1.6}
-dialog.dl .dl-f{padding:4px 18px 8px; display:grid; gap:8px}
-dialog.dl .dl-row{display:flex; gap:6px; align-items:center; overflow-x:auto; scrollbar-width:none}
-dialog.dl .dl-row>span{flex:none; width:34px; font-size:12px; font-weight:700; color:var(--muted)}
-dialog.dl .dl-chip{flex:none; font:inherit; font-size:13.5px; font-weight:600; min-height:34px; padding:3px 12px; border:1px solid var(--rule); border-radius:999px; background:var(--sheet); color:var(--ink); cursor:pointer; white-space:nowrap}
-dialog.dl .dl-chip[aria-pressed=true]{background:var(--ink); border-color:var(--ink); color:var(--sheet)}
-dialog.dl .dl-list{overflow:auto; padding:0 18px; border-top:1px solid var(--rule); flex:1; min-height:120px}
-dialog.dl .dl-g{margin:14px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted)}
-dialog.dl .dl-it{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--rule)}
-dialog.dl .dl-it>div{flex:1; min-width:0}
-dialog.dl .dl-it b{font-weight:600}
-dialog.dl .dl-it small{display:block; font-size:12.5px; color:var(--muted)}
-dialog.dl .dl-get{flex:none; font-size:13.5px; font-weight:600; min-height:34px; display:inline-flex; align-items:center; padding:3px 13px; border:1px solid var(--rule); border-radius:10px; color:var(--ink); text-decoration:none}
-dialog.dl .dl-ft{display:flex; align-items:center; gap:12px; padding:12px 18px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--rule)}
-dialog.dl .dl-ft p{flex:1; margin:0; font-size:13px; color:var(--muted); line-height:1.5}
-dialog.dl .dl-all{font:inherit; font-size:14.5px; font-weight:600; min-height:42px; padding:4px 16px; border:0; border-radius:12px; background:var(--theory); color:var(--sheet); cursor:pointer; white-space:nowrap}
-dialog.dl .dl-all:disabled{opacity:.5}
-dialog.dl .dl-empty{padding:28px 0; text-align:center; color:var(--muted); line-height:1.7}
-</style>
-<script>
-/* ================= 전체 내려받기: 학기별·과목별·종류별 압축 =================
-   목록은 _자동관리/app/downloads.json (.github/workflows/download-zips.yml → tools/download_zips.py 가 만듦), 압축은 Release 「downloads」.
-   [data-dl-open] 버튼이 연다: 값이 과목 번호면 그 과목, data-dl-sem 이 학기(없으면 지금 보는 학기). */
-(function(){
-  const REPO=(window.APP&&window.APP.repo)||(typeof GICHUL!=='undefined'&&GICHUL.repo)||'seohoe1031/Classification-of-Past-Exam';
-  const FILE='_자동관리/app/downloads.json';
-  const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+'GB':n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
-  const enc=p=>p.split('/').map(encodeURIComponent).join('/');
-  let D=null, at=0, dlg=null, F={sem:2,no:0,type:''};
-  async function load(){
-    if(D&&Date.now()-at<5*60000) return D;
-    let t;
-    if(window.APP&&window.APP.raw) t=await window.APP.raw(FILE,'text');
-    else{ const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/${enc(FILE)}`); if(!r.ok) throw Object.assign(new Error('GitHub '+r.status),{status:r.status}); t=await r.text(); }
-    D=JSON.parse(t); at=Date.now(); return D;
-  }
-  const url=b=>`https://github.com/${REPO}/releases/download/${encodeURIComponent(D.tag||'downloads')}/${encodeURIComponent(b.asset)}`;
-  const chip=(k,v,label,on)=>`<button type="button" class="dl-chip" data-k="${k}" data-v="${h(v)}" aria-pressed="${on}">${h(label)}</button>`;
-  function paint(){
-    const all=(D&&D.bundles)||[], fixed=window.APP_SEM;
-    const inSem=all.filter(b=>b.sem===F.sem);
-    const subs=[...new Map(inSem.map(b=>[b.no,b.subject])).entries()].sort((a,b)=>a[0]-b[0]);
-    if(F.no&&!subs.some(x=>x[0]===F.no)) F.no=0;
-    const inSub=inSem.filter(b=>!F.no||b.no===F.no);
-    const types=[...new Map(inSub.slice().sort((a,b)=>a.order-b.order).map(b=>[b.type,b.label])).entries()];
-    if(F.type&&!types.some(x=>x[0]===F.type)) F.type='';
-    const list=inSub.filter(b=>!F.type||b.type===F.type);
-    const total=list.reduce((n,b)=>n+b.size,0);
-    let last=null;
-    const rows=list.map(b=>{
-      const g=b.no!==last?`<p class="dl-g">${String(b.no).padStart(2,'0')}. ${h(b.subject)}</p>`:''; last=b.no;
-      return g+`<div class="dl-it"><div><b>${h(b.label)}${b.parts?` (${b.part}／${b.parts})`:''}</b><small>파일 ${b.count}개 · zip ${mb(b.size)}</small></div><a class="dl-get" href="${h(url(b))}" download>받기</a></div>`;
-    }).join('');
-    const scope=`${F.sem}학기 ${F.no?h((subs.find(x=>x[0]===F.no)||[])[1]||''):'전체'}${F.type?' · '+h((types.find(x=>x[0]===F.type)||[])[1]||''):''}`;
-    dlg.querySelector('.dl-in').innerHTML=`<div class="dl-hd"><strong>전체 내려받기</strong><button type="button" class="dl-x" data-x aria-label="닫기">×</button></div>
-      <p class="dl-sub">과목마다 종류별로 묶은 압축(zip)이에요. 학기·과목·종류를 골라 필요한 것만 받을 수 있어요.</p>
-      <div class="dl-f">
-        ${fixed?'':`<div class="dl-row"><span>학기</span>${chip('sem',1,'1학기',F.sem===1)}${chip('sem',2,'2학기',F.sem===2)}</div>`}
-        <div class="dl-row"><span>과목</span>${chip('no',0,'전체',!F.no)}${subs.map(([n,name])=>chip('no',n,name,F.no===n)).join('')}</div>
-        <div class="dl-row"><span>종류</span>${chip('type','','전체',!F.type)}${types.map(([t,l])=>chip('type',t,l,F.type===t)).join('')}</div>
-      </div>
-      <div class="dl-list">${rows||`<div class="dl-empty">${all.length?`${F.sem}학기에는 아직 받을 압축이 없어요.`:'압축을 만드는 중이에요. 몇 분 뒤 다시 열어 주세요.'}</div>`}</div>
-      <div class="dl-ft"><p>${list.length?`${scope}<br>압축 ${list.length}개 · ${mb(total)}`:''}</p><button type="button" class="dl-all" ${list.length?'':'disabled'}>${list.length>1?`모두 받기 (${list.length}개)`:'받기'}</button></div>`;
-  }
-  async function getAll(btn){
-    const links=[...dlg.querySelectorAll('.dl-get')]; if(!links.length) return;
-    btn.disabled=true;
-    for(let i=0;i<links.length;i++){
-      btn.textContent=`받는 중 ${i+1}/${links.length}`;
-      const a=document.createElement('a'); a.href=links[i].href; a.download=''; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
-      if(i<links.length-1) await new Promise(r=>setTimeout(r,1500));
-    }
-    btn.textContent='받기 시작됨'; setTimeout(()=>{ if(dlg.open) paint(); },2500);
-    if(links.length>1){ const p=dlg.querySelector('.dl-ft p'); if(p) p.innerHTML='여러 파일을 받겠냐고 물으면 허용해 주세요.<br>일부만 받아지면 목록의 「받기」를 하나씩 눌러 주세요.'; }
-  }
-  async function open(o){
-    if(!dlg){
-      dlg=document.createElement('dialog'); dlg.className='pd dl'; dlg.innerHTML='<div class="dl-in"></div>'; document.body.appendChild(dlg);
-      dlg.addEventListener('click',e=>{
-        if(e.target===dlg||e.target.closest('[data-x]')) return dlg.close();
-        const c=e.target.closest('.dl-chip'); if(c){ const k=c.dataset.k, v=c.dataset.v; F[k]=k==='type'?v:+v; if(k==='sem'){ F.no=0; F.type=''; } paint(); return; }
-        const a=e.target.closest('.dl-all'); if(a) getAll(a);
-      });
-    }
-    let sem=+(o&&o.sem)||window.APP_SEM||0;
-    if(!sem){ try{ sem=SEM; }catch(e){ sem=2; } }
-    F={sem, no:+(o&&o.no)||0, type:''};
-    dlg.querySelector('.dl-in').innerHTML='<div class="dl-hd"><strong>전체 내려받기</strong><button type="button" class="dl-x" data-x aria-label="닫기">×</button></div><div class="dl-empty" style="padding:28px 18px">불러오는 중…</div>';
-    if(!dlg.open) dlg.showModal();
-    try{ await load(); }catch(e){ D=D||{bundles:[]}; if(e.status!==404){ dlg.querySelector('.dl-empty').textContent='목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; } }
-    paint();
-  }
-  document.addEventListener('click',e=>{ const b=e.target.closest('[data-dl-open]'); if(b){ e.preventDefault(); open({no:b.dataset.dlOpen, sem:b.dataset.dlSem}); } });
-  window.KNU1_DL={open};
-})();
-</script>
 <script>
 /* ================= 전사본 (KNUTS) ================= */
 (function(){
