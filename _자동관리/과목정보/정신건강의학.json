@@ -890,7 +890,8 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": ""
+   "memo": "",
+   "show_name": "신경인지장애3 -혈관성 치매 기타치매 · CP 기억력장애"
   },
   {
    "id": "36",
@@ -1090,7 +1091,8 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": ""
+   "memo": "",
+   "merged_into": "35"
   },
   {
    "id": "44",
