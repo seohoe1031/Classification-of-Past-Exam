@@ -4571,6 +4571,19 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
 .kn-row.kn-none:hover{border-color:var(--line,#e2e6ea)}
 .kn-row.kn-none .kn-id,.kn-row.kn-none .kn-nm{font-weight:500;color:inherit}
 .kn-empty{padding:18px;border:1px dashed var(--line,#e2e6ea);border-radius:12px;color:#5b666b}
+.kn-lead{margin:0 0 10px;font-size:14px;font-weight:700;color:#5b666b}
+.kn-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.kn-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:16px;border:1px solid var(--line,#e2e6ea);border-radius:14px;background:var(--card,#fff);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.kn-card:hover{border-color:#0b5d63}
+.kn-card-nm{font-size:17px;font-weight:700}
+.kn-card-ct{grid-column:1;font-size:13px;color:#5b666b}
+.kn-card-ct b{color:#0b5d63}
+.kn-card-go{grid-column:2;grid-row:1/3;font-size:22px;color:#0b5d63}
+.kn-bar.kn-nav{flex-wrap:nowrap}
+.kn-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.kn-chips::-webkit-scrollbar{display:none}
+.kn-chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#e2e6ea);background:var(--card,#fff);cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:inherit;white-space:nowrap}
+.kn-chip.on{background:#0b5d63;border-color:#0b5d63;color:#fff}
 .kn-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .kn-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line,#e2e6ea);background:var(--card,#fff);cursor:pointer;font-size:14px}
 .kn-btn.on{background:#ffe58a;border-color:#e9b800;font-weight:700}
@@ -4600,7 +4613,9 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
 .kn-c.kn-now{background:#cdeeea;box-shadow:0 0 0 2px #cdeeea}
 .kn-on .kn-t{cursor:pointer;color:#0b5d63}
 @media (prefers-color-scheme:dark){
-  .kn-row,.kn-list,.kn-btn,.kn-srch{background:#151d20;border-color:#27353a}
+  .kn-row,.kn-list,.kn-btn,.kn-srch,.kn-card,.kn-chip{background:#151d20;border-color:#27353a}
+  .kn-card-ct b,.kn-card-go{color:#6fd3c8}
+  .kn-chip.on{background:#0b5d63;border-color:#0b5d63;color:#fff}
   .kn-open{background:transparent}
   .kn-go{color:#6fd3c8;border-color:#2f6f72}
   .kn-go:hover{background:#0b5d63;color:#fff}
@@ -4885,32 +4900,55 @@ dialog.dl .dl-empty{padding:28px 0; text-align:center; color:var(--muted); line-
     if(!view&&(ST.mode==='pend'||ST.mode==='build')&&panel.querySelector('#kn-status')) ST.timer=setTimeout(checkStatus,30000);
   }
 
+  /* 목록: 먼저 과목 카드 → 누르면 그 과목 수업만 (위쪽 칩으로 다른 과목 바로 이동) */
+  const subKey=s=>s.cid||s.name;
+  const subName=s=>s.name||s.subject||'';
+  const subNo=s=>{ const l=(s.lectures||[]).find(x=>x.dir||x.folder); const m=l&&String(l.dir||l.folder).match(/\/(\d+)\.\s/); return m?+m[1]:99; };   /* 폴더 번호(03. 인체감염학) 순 */
+  const lastDate=s=>(s.lectures||[]).flatMap(l=>(l.tx||[]).map(p=>(String(p).match(/\d{4}-\d{2}-\d{2}/)||[''])[0])).filter(Boolean).sort().pop()||'';
+  const md=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'';
+  const txSubs=()=>(G().subjects||[]).map((s,i)=>({s,i,got:(s.lectures||[]).filter(l=>(l.tx||[]).length)}))
+    .filter(x=>x.got.length).sort((a,b)=>subNo(a.s)-subNo(b.s)||a.i-b.i);
+  const toTop=()=>{ const hdr=document.querySelector('header.top'), top=hdr?hdr.offsetTop+hdr.offsetHeight:0; if(window.scrollY>top) window.scrollTo(0,top); };
+
   function list(){
-    const subs=G().subjects||[];
+    const subs=txSubs();
+    const cur=state.sub?subs.find(x=>subKey(x.s)===state.sub):null;
+    if(!cur) state.sub=null;
     let html='<div class="kn-empty" id="kn-status" hidden style="margin-bottom:14px;line-height:1.7"></div>';
-    subs.forEach(s=>{
-      const all=(s.lectures||[]), got=all.filter(l=>(l.tx||[]).length);
-      if(!got.length) return;
-      const ls=state.hideNone?got:all;
-      html+=`<section class="kn-sub"><h2>${esc(s.name||s.subject||'')}<span class="kn-ct">전사본 ${got.length} / ${all.length}</span><a class="kn-btn pri" style="font-size:13px;min-height:32px" href="${codeURL((s.name||s.subject)+' 전사본 정리해줘. 전사본은 각 수업 폴더의 전사본/ 에 있어. 그 수업 필기본과 학습자료를 근거로 의학 용어를 교정하고 정리해줘.')}" target="_blank" rel="noopener">내 Claude로 정리</a><button class="kn-btn" style="font-size:13px;min-height:32px" data-hide>${state.hideNone?'없는 수업도 보기':'있는 것만 보기'}</button></h2>`;
+    if(!subs.length){
+      html+=`<div class="kn-empty"><b>아직 올라온 전사본이 없어요.</b><br>노트북에서 <b>KNUTS 전사.bat</b> 으로 녹음을 전사하고 <b>GitHub 올리기.bat</b> 을 누르면, 날짜·교시로 수업을 찾아 여기에 자동으로 들어옵니다.</div>`;
+    } else if(!cur){
+      html+=`<p class="kn-lead">과목을 고르세요</p><div class="kn-subs">`+subs.map(({s,got})=>{
+        const d=lastDate(s);
+        return `<button type="button" class="kn-card" data-sub="${esc(subKey(s))}"><span class="kn-card-nm">${esc(subName(s))}</span>`
+          +`<span class="kn-card-ct">전사본 <b>${got.length}</b> / ${(s.lectures||[]).length}강${d?` · 최근 ${md(d)}`:''}</span><span class="kn-card-go" aria-hidden="true">›</span></button>`;
+      }).join('')+`</div>`;
+    } else {
+      const {s,got}=cur, all=s.lectures||[], ls=state.hideNone?got:all;
+      html+=`<div class="kn-bar kn-nav"><button type="button" class="kn-btn" id="kn-home">‹ 과목</button>`
+        +(subs.length>1?`<div class="kn-chips">${subs.map(x=>`<button type="button" class="kn-chip${x===cur?' on':''}" data-sub="${esc(subKey(x.s))}" aria-pressed="${x===cur}">${esc(subName(x.s))}</button>`).join('')}</div>`:'')+`</div>`;
+      html+=`<section class="kn-sub"><h2>${esc(subName(s))}<span class="kn-ct">전사본 ${got.length} / ${all.length}</span><a class="kn-btn pri" style="font-size:13px;min-height:32px" href="${codeURL(subName(s)+' 전사본 정리해줘. 전사본은 각 수업 폴더의 전사본/ 에 있어. 그 수업 필기본과 학습자료를 근거로 의학 용어를 교정하고 정리해줘.')}" target="_blank" rel="noopener">내 Claude로 정리</a><button class="kn-btn" style="font-size:13px;min-height:32px" data-hide>${state.hideNone?'없는 수업도 보기':'있는 것만 보기'}</button></h2>`;
       ls.forEach(l=>{
         const n=(l.tx||[]).length;
         html+=n
-          ? `<div class="kn-row"><button class="kn-open" data-s="${esc(s.cid||s.name)}" data-l="${esc(l.id)}"><span class="kn-id">${esc(l.id)}</span><span class="kn-nm">${esc(l.name)}</span><span class="kn-ct">${(l.au||[]).length?'🎧 ':''}${n}개</span><span aria-hidden="true">›</span></button>`
+          ? `<div class="kn-row"><button class="kn-open" data-s="${esc(subKey(s))}" data-l="${esc(l.id)}"><span class="kn-id">${esc(l.id)}</span><span class="kn-nm">${esc(l.name)}</span><span class="kn-ct">${(l.au||[]).length?'🎧 ':''}${n}개</span><span aria-hidden="true">›</span></button>`
             +`<a class="kn-go" href="${codeURL(lecPrompt(s,l))}" target="_blank" rel="noopener" title="${esc(l.name)} 전사본만 Claude로 정리">정리</a></div>`
           : `<div class="kn-row kn-none"><span class="kn-id">${esc(l.id)}</span><span class="kn-nm">${esc(l.name)}</span><span class="kn-ct">없음</span></div>`;
       });
       html+='</section>';
-    });
-    if(!subs.some(s=>(s.lectures||[]).some(l=>(l.tx||[]).length))) html+=`<div class="kn-empty"><b>아직 올라온 전사본이 없어요.</b><br>노트북에서 <b>KNUTS 전사.bat</b> 으로 녹음을 전사하고 <b>GitHub 올리기.bat</b> 을 누르면, 날짜·교시로 수업을 찾아 여기에 자동으로 들어옵니다.</div>`;
+    }
     panel.innerHTML=html;
     showStatus(); checkStatus();
+    panel.querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>{ state.sub=b.dataset.sub; state.lastL=null; list(); toTop(); }));
+    const home=$('#kn-home'); if(home) home.onclick=()=>{ state.sub=null; state.lastL=null; list(); toTop(); };
     panel.querySelectorAll('[data-hide]').forEach(b=>b.addEventListener('click',()=>{ state.hideNone=!state.hideNone; list(); }));
     panel.querySelectorAll('button.kn-open').forEach(b=>b.addEventListener('click',()=>{
-      const s=(G().subjects||[]).find(x=>(x.cid||x.name)===b.dataset.s);
+      const s=(G().subjects||[]).find(x=>subKey(x)===b.dataset.s);
       const l=s&&(s.lectures||[]).find(x=>String(x.id)===b.dataset.l);
-      if(l){ view={s,l,i:0}; state.q=''; state.only=false; open(); }
+      if(l){ view={s,l,i:0}; state.q=''; state.only=false; state.lastL=String(l.id); open(); toTop(); }
     }));
+    /* 수업에서 「‹ 목록」으로 돌아오면 방금 본 수업이 보이게 */
+    if(cur&&state.lastL){ const b=[...panel.querySelectorAll('button.kn-open')].find(x=>x.dataset.l===state.lastL); if(b) b.scrollIntoView({block:'center'}); }
   }
 
   const HINT_LOCAL='이 수업 녹음 파일(mp3 등)을 열면 문장을 눌러 그 자리부터 들을 수 있어요. 파일은 이 기기 안에서만 재생되고 어디에도 올라가지 않아요.';
