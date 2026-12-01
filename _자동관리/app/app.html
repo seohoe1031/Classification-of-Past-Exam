@@ -82,6 +82,7 @@ header.top .today{margin:0; font-size:15px; color:var(--muted); font-variant-num
 .ptabs button:hover{color:var(--ink)}
 .ptabs button[aria-selected=true]{color:var(--ink); border-bottom-color:var(--theory)}
 .semsw{display:inline-flex;gap:0;margin:10px 0 2px;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--soft)}
+#semsw[hidden],body.knu1-solo #ptabs,body.knu1-solo .mnav{display:none!important}
 .semsw button{font:inherit;font-size:14.5px;font-weight:600;color:var(--muted);background:none;border:0;border-radius:999px;padding:5px 18px;min-height:34px;cursor:pointer}
 .semsw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .ptabs .psep{flex:none; align-self:center; width:1px; height:20px; background:var(--rule); margin:0 6px}
@@ -1553,18 +1554,30 @@ function initTimetable(){
 
 /* ================= 탭 전환 ================= */
 const VIEWS=["timetable",...COURSES.map(c=>c.id),"prof","gichul","knuts",...(window.APP?["tools"]:[]),"sem1","sem1d","sem1p"];
+/* 기능별 앱(knu1/<앱>/): 껍데기가 window.APP_ONLY 로 보여 줄 화면만 알려 주면 그 화면만 남긴다 ("syl" = 2학기 강의계획서 과목 전부) */
+const ONLY=Array.isArray(window.APP_ONLY)&&window.APP_ONLY.length?window.APP_ONLY:null;
+if(ONLY){
+  for(let i=VIEWS.length-1;i>=0;i--){ const v=VIEWS[i]; if(!(ONLY.includes(v)||(ONLY.includes("syl")&&COURSES.some(c=>c.id===v)))) VIEWS.splice(i,1); }
+  if(!VIEWS.length) VIEWS.push("timetable");
+}
 let lastCourse="jindan";
 function groupOf(id){ return id==="timetable"?"tt":id==="prof"?"prof":id==="sem1"?"sem1":id==="sem1d"?"sem1d":id==="sem1p"?"sem1p":id==="gichul"?"gichul":id==="knuts"?"knuts":id==="tools"?"tools":"syl"; }
-let SEM=(function(){ try{ return localStorage.getItem("knu1.sem")==="1"?1:2; }catch(e){ return 2; } })();
+let SEM=(function(){ if(window.APP_SEM===1||window.APP_SEM===2) return window.APP_SEM; try{ return localStorage.getItem("knu1.sem")==="1"?1:2; }catch(e){ return 2; } })();   // 학기 앱(knu1/1/…, knu1/2/…)은 그 학기로 고정
 const SEM1_VIEWS=["sem1p","sem1","sem1d"];
 function applySem(){
   document.querySelectorAll("#semsw button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sem===SEM)));
   ptabs.querySelectorAll("[role=tab]").forEach(b=>{ const t=b.dataset.sem; const ok=t==="both"||+t===SEM; if(t==="both") return; b.hidden=!ok; });
+  if(ONLY){
+    ptabs.querySelectorAll("[role=tab]").forEach(b=>{ if(!VIEWS.some(v=>groupOf(v)===b.dataset.g)) b.hidden=true; });
+    const has1=VIEWS.some(v=>SEM1_VIEWS.includes(v)), has2=VIEWS.some(v=>v==="timetable"||v==="prof"||COURSES.some(c=>c.id===v));
+    document.getElementById("semsw").hidden=!!window.APP_SEM||!(has1&&has2);
+    document.body.classList.toggle("knu1-solo",[...ptabs.querySelectorAll("[role=tab]")].filter(b=>!b.hidden).length<2);
+  }
 }
 function select(id,push){
-  if(!VIEWS.includes(id)) id="timetable";
+  if(!VIEWS.includes(id)){ if(ONLY&&push){ if(window.APP_OPEN_VIEW) window.APP_OPEN_VIEW(id); return; } id=VIEWS.includes("timetable")?"timetable":VIEWS[0]; }   // 이 앱에 없는 화면 → 껍데기가 그 화면이 있는 앱을 새 창으로
   if(SEM1_VIEWS.includes(id)) SEM=1; else if(id==="timetable"||COURSES.some(c=>c.id===id)||id==="prof") SEM=2;
-  try{ localStorage.setItem("knu1.sem",String(SEM)); }catch(e){}
+  if(!window.APP_SEM) try{ localStorage.setItem("knu1.sem",String(SEM)); }catch(e){}
   applySem();
   const g=groupOf(id);
   if(g==="syl") lastCourse=id;
@@ -1575,7 +1588,7 @@ function select(id,push){
   VIEWS.forEach(v=>{ document.getElementById(`panel-${v}`).hidden = v!==id; });
   if(push) history.replaceState(null,"",`#${id}`);
   if(id==="knuts"&&window.KNUTS_RENDER) window.KNUTS_RENDER();
-  if(LAST_VIEW&&id!=="gichul"&&id!=="tools"&&id!=="knuts"){ LAST_VIEW[SEM1_VIEWS.includes(id)?1:2]=id; try{ localStorage.setItem("knu1.lastview",JSON.stringify(LAST_VIEW)); }catch(e){} }
+  if(LAST_VIEW&&!ONLY&&id!=="gichul"&&id!=="tools"&&id!=="knuts"){ LAST_VIEW[SEM1_VIEWS.includes(id)?1:2]=id; try{ localStorage.setItem("knu1.lastview",JSON.stringify(LAST_VIEW)); }catch(e){} }
   document.dispatchEvent(new CustomEvent("knu1:sem",{detail:SEM}));
   const hdr=document.querySelector("header.top"), top=hdr.offsetTop+hdr.offsetHeight;
   if(window.scrollY>top) window.scrollTo(0,top);
@@ -3458,7 +3471,7 @@ window.APPX=(function(){
   const toolsPanel=document.getElementById('panel-tools'), toolsTab=document.getElementById('ptab-tools');
   let curTool='compress';
   if(toolsPanel&&toolsTab){
-    toolsTab.hidden=false;
+    toolsTab.hidden=!!(window.APP_ONLY&&!window.APP_ONLY.includes('tools'));   // 기능별 앱에서는 그 앱 화면만
     const tcss=document.createElement('style'); tcss.textContent=`
     #panel-tools{padding:14px 0 0}
     .tl-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:0 0 10px}
@@ -4493,6 +4506,8 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
   .mnav .tf{display:none} .mnav .ts{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
   .mnav .psep{display:none}
   body.has-mnav .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.knu1-solo.has-mnav .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  body.knu1-solo.has-mnav .knu1-toast{bottom:calc(18px + env(safe-area-inset-bottom))}
   body.has-mnav .knu1-toast,body.has-mnav .d1 .d1-toast{bottom:calc(72px + env(safe-area-inset-bottom))}
   .s1-head .crumb{display:none}
   .s1-head .subtitle{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer}
