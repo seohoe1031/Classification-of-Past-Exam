@@ -388,8 +388,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "우울장애1·2"
+   "memo": ""
   },
   {
    "id": "16",
@@ -414,8 +413,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "15"
+   "memo": ""
   },
   {
    "id": "17",
@@ -440,8 +438,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "양극성 관련장애1·2"
+   "memo": ""
   },
   {
    "id": "18",
@@ -466,8 +463,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "17"
+   "memo": ""
   },
   {
    "id": "19",
@@ -659,8 +655,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "불안장애1·2"
+   "memo": ""
   },
   {
    "id": "27",
@@ -685,8 +680,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "26"
+   "memo": ""
   },
   {
    "id": "28",
@@ -761,8 +755,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "물질관련 및 중독성 장애1·2"
+   "memo": ""
   },
   {
    "id": "31",
@@ -787,8 +780,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "30"
+   "memo": ""
   },
   {
    "id": "32",
@@ -813,8 +805,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "수면각성장애1·2"
+   "memo": ""
   },
   {
    "id": "33",
@@ -839,8 +830,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "32"
+   "memo": ""
   },
   {
    "id": "34",
@@ -1015,8 +1005,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "약물치료 및 물리적 치료법2·3"
+   "memo": ""
   },
   {
    "id": "41",
@@ -1041,8 +1030,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "40"
+   "memo": ""
   },
   {
    "id": "42",
@@ -1117,8 +1105,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "정신사회 심리학적 치료1·2"
+   "memo": ""
   },
   {
    "id": "45",
@@ -1143,8 +1130,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "44"
+   "memo": ""
   },
   {
    "id": "46",
@@ -1194,8 +1180,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "소아청소년 정신의학1·2"
+   "memo": ""
   },
   {
    "id": "48",
@@ -1220,8 +1205,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "47"
+   "memo": ""
   },
   {
    "id": "49",
@@ -1246,8 +1230,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "소아청소년 정신의학3·4"
+   "memo": ""
   },
   {
    "id": "50",
@@ -1272,8 +1255,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "49"
+   "memo": ""
   },
   {
    "id": "51",
@@ -1298,8 +1280,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "show_name": "성격장애1·2"
+   "memo": ""
   },
   {
    "id": "52",
@@ -1324,8 +1305,7 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": "",
-   "merged_into": "51"
+   "memo": ""
   }
  ]
 }
