@@ -487,8 +487,14 @@ p_lab = sum(1 for q in out for c in q['choices'] if c['label'])
 p_fig = (sum(1 for q in out for b in q['blocks'] if b['t'] == 'fig') + sum(len(c['figs']) for q in out for c in q['choices'])
          + sum(len(q.get('note_figs', [])) for q in out))
 nums = [q['n'] for q in out]
+# a number the source itself skips (no "42." anywhere in the PDF, e.g. 241204) is not a parsing error
+src_nums = {int(m.group(1)) for l in lines for m in [re.match(r'^\s*(\d{1,3})\.', l['t'])] if m}
+skipped = [n for n in range(1, (max(nums) if nums else 0) + 1) if n not in nums]
+src_skip = [n for n in skipped if n not in src_nums]
+nums_ok = nums == sorted(set(nums)) and nums[:1] == [1] and skipped == src_skip
 checks = [
-    ('question numbers 1..N contiguous', nums == list(range(1, len(nums) + 1)), f'{len(nums)} questions'),
+    ('question numbers 1..N contiguous', nums_ok, f'{len(nums)} questions'
+     + (f' (원본에 없는 번호: {src_skip})' if src_skip else '')),
     ('stem lines', src_cnt['stem'] == p_stem, f"{src_cnt['stem']} -> {p_stem}"),
     ('choice lines', src_cnt['ctext'] == p_ch, f"{src_cnt['ctext']} -> {p_ch}"),
     ('box/aside lines = kept + labels + dropped notes',
