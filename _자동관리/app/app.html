@@ -3225,6 +3225,17 @@ window.APPX=(function(){
   .ax-acct{font:inherit; font-size:13px; font-weight:600; color:var(--muted); background:var(--sheet); border:1px solid var(--rule); border-radius:999px; padding:4px 12px; min-height:34px; cursor:pointer; margin-left:10px; vertical-align:middle}
   .ax-mem{width:100%; border-collapse:collapse; font-size:15px}
   .ax-mem td{padding:8px 4px; border-bottom:1px solid var(--soft)}
+  .ax-bk{width:100%; border-collapse:collapse; font-size:14px; margin:0 0 12px}
+  .ax-bk td{padding:7px 4px; border-bottom:1px solid var(--soft); vertical-align:middle}
+  .ax-bk td.fn{word-break:break-all; line-height:1.4}
+  .ax-bk td.fn small{display:block; color:var(--faint); font-size:12px}
+  .ax-bk select{font:inherit; font-size:14px; width:100%; max-width:260px; padding:6px; border-radius:8px; border:1px solid var(--rule); background:var(--paper); color:var(--ink)}
+  .ax-bk select.unset{border-color:var(--crimson)}
+  .ax-bk .rm{font:inherit; font-size:13px; border:0; background:none; color:var(--muted); cursor:pointer; min-width:32px; min-height:32px}
+  .ax-drop{display:block; border:2px dashed var(--rule); border-radius:12px; padding:18px 12px; text-align:center; color:var(--muted); font-size:14px; margin:0 0 12px; cursor:pointer}
+  .ax-drop.on{border-color:var(--theory); background:var(--soft)}
+  .ax-opt{display:flex; gap:8px; align-items:flex-start; font-size:14px; line-height:1.5; margin:0 0 12px}
+  .ax-opt input{width:18px; height:18px; margin-top:2px; accent-color:var(--theory)}
   .ax-mem select{font:inherit; font-size:14px; padding:4px; border-radius:8px; border:1px solid var(--rule); background:var(--paper); color:var(--ink)}`;
   const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
 
@@ -3418,6 +3429,106 @@ window.APPX=(function(){
     };
   }
 
+  /* ── 필기본 여러 개 한 번에: 파일마다 수업을 고르고(이름으로 미리 짐작) 한 커밋으로 올림 ── */
+  function guessLec(name, L){
+    const base=name.replace(/\.[^.]+$/,''), flat=base.replace(/[\s_\-.·,()\[\]]/g,'').toLowerCase();
+    // 1) 수업 이름이 파일 이름에 들어 있으면 (긴 이름 먼저)
+    const byName=[...L].sort((a,b)=>(b.name||'').length-(a.name||'').length)
+      .find(l=>{ const n=String(l.show||l.name||'').replace(/[\s_\-.·,()\[\]]/g,'').toLowerCase(); return n.length>=2&&flat.includes(n); });
+    if(byName) return byName;
+    // 2) 맨 앞 숫자나 「n강」「n번」 숫자가 수업 번호와 같으면
+    const nums=[...base.matchAll(/(?:^|[^0-9])(\d{1,2})(?=강|번|차시|_|\s|\.|-|$)/g)].map(m=>+m[1]);
+    for(const n of nums){ const l=L.find(x=>parseInt(x.id,10)===n); if(l) return l; }
+    return null;
+  }
+  function openBulk({subject:s, mode}){
+    const now=mode==='now';
+    const L=s.lectures.filter(l=>l.dir||l.folder);
+    const opts=L.map(l=>`<option value="${h(l.id)}">${h(l.id)} ${h(l.show||l.name)}${(l.notes||[]).includes(String(YEAR))?' · 올해 필기 있음':''}</option>`).join('');
+    const w=sheet(`${s.name||s.subject} · 필기본 여러 개 올리기`, `
+      <p class="ax-msg">올해(${YEAR}) 필기본 여러 개를 한 번에 올립니다. 파일 이름에 수업 번호나 이름이 있으면 수업을 미리 골라 둡니다. 맞는지 확인하고 올리세요.</p>
+      <label class="ax-drop" id="ax-drop"><input id="ax-bf" type="file" accept=".pdf,.png,.jpg,.jpeg,.md,.docx,.pptx" multiple hidden>파일을 여기에 끌어다 놓거나 <b>눌러서 고르세요</b> (여러 개 가능)</label>
+      <table class="ax-bk" id="ax-bk"></table>
+      <label class="ax-opt"><input type="checkbox" id="ax-make"><span>${now?'올린 뒤 수업마다 「바로 만들기」 요청 (GitHub에서 Claude가 학습자료 수업 후판을 만듭니다)':'올린 뒤 내 Claude Code로 이 수업들 학습자료 만들기'}</span></label>
+      <div class="ax-f"><label for="ax-req">따로 바라는 점 (선택)</label><textarea id="ax-req" placeholder="예) 연습문제 15개, 약물 표 크게"></textarea></div>
+      <div id="ax-st"></div>`,
+      `<button type="button" class="ax-btn" data-x>취소</button><button type="button" class="ax-btn pri" id="ax-go">올리기</button>`);
+    w.acts.querySelector('[data-x]').onclick=w.close;
+    const tb=w.body.querySelector('#ax-bk'), stEl=w.body.querySelector('#ax-st'), inp=w.body.querySelector('#ax-bf'), drop=w.body.querySelector('#ax-drop');
+    let rows=[];                                  // {file, lid}
+    function paint(){
+      tb.innerHTML=rows.map((r,i)=>`<tr><td class="fn">${h(r.file.name)}<small>${(r.file.size/1048576).toFixed(1)}MB</small></td>
+        <td><select data-i="${i}" class="${r.lid?'':'unset'}" aria-label="${h(r.file.name)} 수업"><option value="">수업 고르기…</option>${opts}</select></td>
+        <td><button type="button" class="rm" data-rm="${i}" aria-label="빼기">✕</button></td></tr>`).join('');
+      tb.querySelectorAll('select[data-i]').forEach(sel=>{ sel.value=rows[+sel.dataset.i].lid||''; });
+      const go=w.acts.querySelector('#ax-go'); if(go&&!go.dataset.done) go.textContent=rows.length?`${rows.length}개 올리기`:'올리기';
+    }
+    function add(list){
+      [...list].forEach(f=>{ if(!rows.some(r=>r.file.name===f.name&&r.file.size===f.size)){ const g=guessLec(f.name,L); rows.push({file:f, lid:g?g.id:''}); } });
+      rows.sort((a,b)=>(a.lid||'zz').localeCompare(b.lid||'zz')||a.file.name.localeCompare(b.file.name));
+      paint();
+    }
+    inp.onchange=()=>{ add(inp.files); inp.value=''; };
+    ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('on'); }));
+    ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.remove('on'); }));
+    drop.addEventListener('drop',e=>add(e.dataTransfer.files));
+    tb.addEventListener('change',e=>{ const sel=e.target.closest('select[data-i]'); if(!sel) return; rows[+sel.dataset.i].lid=sel.value; sel.classList.toggle('unset',!sel.value); });
+    tb.addEventListener('click',e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; rows.splice(+b.dataset.rm,1); paint(); });
+    paint();
+
+    let stage=0, files=[], lecs=[];                // 0 아직 · 1 올림(요청만 다시) · 2 끝
+    w.acts.querySelector('#ax-go').onclick=async()=>{
+      const go=w.acts.querySelector('#ax-go');
+      const make=w.body.querySelector('#ax-make').checked, req=w.body.querySelector('#ax-req').value.trim();
+      if(stage===0){
+        if(!rows.length){ stEl.innerHTML=`<p class="ax-err">올릴 필기본 파일을 골라 주세요.</p>`; return; }
+        const un=rows.find(r=>!r.lid); if(un){ stEl.innerHTML=`<p class="ax-err">${h(un.file.name)}의 수업을 골라 주세요.</p>`; return; }
+        const big=rows.find(r=>r.file.size>95*1024*1024); if(big){ stEl.innerHTML=`<p class="ax-err">${h(big.file.name)}이(가) 너무 큽니다(100MB 넘음). PDF 압축 후 다시 올려 주세요.</p>`; return; }
+        // 같은 수업에 파일이 여럿이면 필기본_2026.pdf, 필기본_2026_2.pdf …
+        const seen={}; files=rows.map(r=>{ const l=L.find(x=>x.id===r.lid), ext=extOf(r.file), k=r.lid+ext; seen[k]=(seen[k]||0)+1;
+          return {file:r.file, lec:l, path:`${l.dir||l.folder}/필기본/필기본_${YEAR}${seen[k]>1?'_'+seen[k]:''}${ext}`}; });
+        lecs=[...new Map(files.map(f=>[f.lec.id,f.lec])).values()];
+        go.disabled=true;
+        stEl.innerHTML=`<p class="ax-msg" id="ax-pm">올리는 중…</p><div class="ax-bar"><i></i></div>`;
+        const pm=stEl.querySelector('#ax-pm'), bar=stEl.querySelector('.ax-bar i');
+        try{
+          await commitFiles(files, `${s.subject}: 올해 필기본 ${files.length}개 올림 — ${lecs.map(l=>l.id).join(', ')} (앱, ${APP.login})`,
+            (i,n,p)=>{ pm.textContent=i<n?`올리는 중… ${i+1}/${n} ${files[i].file.name}`:'저장하는 중…'; bar.style.width=Math.round(i/n*100)+'%'; });
+          bar.style.width='100%'; stage=1;
+          lecs.forEach(l=>{ l.notes=l.notes||[]; if(!l.notes.includes(String(YEAR))) l.notes.push(String(YEAR)); });
+        }catch(e){ go.disabled=false; stEl.innerHTML=upErr(e,'올리지 못했습니다.'); return; }
+      }
+      const list=files.map(f=>`- ${f.lec.id} ${f.lec.show||f.lec.name}: \`${f.path}\``).join('\n');
+      if(!make){
+        stEl.innerHTML=`<div class="ax-ok">${files.length}개를 올렸습니다 (${lecs.map(l=>h(l.id)).join(', ')}). 학습자료는 수업 칸의 만들기 버튼으로 따로 맡길 수 있습니다.</div>`;
+        go.dataset.done='1'; go.textContent='닫기'; go.disabled=false; go.onclick=w.close; stage=2; return;
+      }
+      if(now){
+        go.disabled=true;
+        const done=[], fail=[];
+        for(const l of lecs){
+          const mine=files.filter(f=>f.lec===l).map(f=>'`'+f.path+'`').join(', ');
+          try{
+            const issue=await APP.gh(`repos/${APP.repo}/issues`,{method:'POST', body:{
+              title:`@claude 학습자료(수업 후): ${s.subject} ${l.id} ${l.show||l.name}`, labels:['학습자료'],
+              body:`### 과목\n${s.subject}\n\n### 수업\n${l.id} ${l.show||l.name}\n\n### 단계\n수업 후 — 올해 필기로 ${l.stage==='pre'?'수업 전판을 ':''}보충 + 3부 연습문제\n\n### 필기본\n저장소에 올렸음: ${mine}\n\n### 따로 바라는 점\n${req||'없음'}${l.s?'\n\n(이미 있는 학습자료를 다시 만들기)':''}`}});
+            done.push(`<a href="${h(issue.html_url)}" target="_blank" rel="noopener">${h(l.id)} #${issue.number}</a>`);
+          }catch(e){ fail.push(l); }
+        }
+        lecs=fail;
+        if(window.APPX&&APPX._reqEl) renderRequests(APPX._reqEl);
+        stEl.innerHTML=(done.length?`<div class="ax-ok">${files.length}개를 올리고 ${done.length}개 수업을 요청했습니다. GitHub에서 Claude가 시작합니다(수업마다 보통 20–60분).<br>${done.join(' · ')}</div>`:'')+
+          (fail.length?`<p class="ax-err">${fail.map(l=>h(l.id)).join(', ')} 수업은 요청(이슈)을 만들지 못했습니다. 파일은 올라가 있으니 다시 누르면 요청만 다시 보냅니다.</p>`:'');
+        go.disabled=false;
+        if(!fail.length){ go.dataset.done='1'; go.textContent='닫기'; go.onclick=w.close; stage=2; } else go.textContent='요청만 다시 보내기';
+        return;
+      }
+      const prompt=`${s.subject} 수업 후 학습자료 만들어줘 (올해 필기로, 연습문제까지). 수업마다 하나씩. 필기본은 저장소에 올렸어:\n${list}${req?`\n바라는 점: ${req}`:''}`;
+      stEl.innerHTML=`<div class="ax-ok">${files.length}개를 저장소에 올렸습니다. 아래 버튼으로 내 Claude Code를 열고 <b>보내기</b>를 누르세요.</div>`;
+      go.outerHTML=`<a class="ax-btn pri" href="${h(S3.codeURL(prompt))}" target="_blank" rel="noopener">내 Claude Code 열기</a>`;
+    };
+  }
+
   /* ── 요청 현황: 최근 이슈 ── */
   const ago=iso=>{ const m=Math.round((Date.now()-new Date(iso))/60000); return m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`; };
   async function renderRequests(el){
@@ -3542,7 +3653,7 @@ window.APPX=(function(){
     return false;
   }
 
-  return {openPdf, openUpload, renderRequests, openAccount, sendToTool, _reqEl:null};
+  return {openPdf, openUpload, openBulk, renderRequests, openAccount, sendToTool, _reqEl:null};
 })();
 
 </script>
@@ -3717,6 +3828,7 @@ window.S3=(function(){
           (s.lectures.some(l=>l.s))&&a(tree(sDir(s,'학습자료')),'학습자료 폴더'),
           ...(s.mine_all||[]).map(p=>a(blob(p),'<span class="g-tag">내 자료</span>'+h(mineLabel(p)),'g-link g-mine',p)),
           a(tree(s.jaryo||('자료실/'+s.subject)),'자료실 폴더'),          // 누구나 열어 보고, 정리본은 거기서 Upload files
+          (APPM&&!GUEST)&&`<button type="button" class="g-make g-now" data-bulk="${OWNER()?'now':'mine'}" data-subj="${h(s.subject)}">필기본 여러 개 올리기</button>`,
           GUEST?'':APPM?(OWNER()&&upBtn('gichul','now',s,null,'기출 정리 바로 맡기기','g-make g-now')):(CAN&&a(gichulURL(s),'기출 정리 바로 맡기기','g-make g-now')),
           GUEST?'':APPM?upBtn('gichul','mine',s,null,'내 Claude로 기출 정리','g-make'):a(codeURL(gichulPrompt(s)),'내 Claude로 기출 정리','g-make'),
           GUEST?'':a(codeURL(txPrompt(s)),'내 Claude로 전사본 정리','g-make'),
@@ -3850,6 +3962,8 @@ window.S3=(function(){
     panel.addEventListener('click',e=>{
       const p=e.target.closest('a[data-path]');
       if(p&&window.APPX){ e.preventDefault(); APPX.openPdf(p.dataset.path, p.textContent); return; }
+      const bk=e.target.closest('button[data-bulk]');
+      if(bk&&window.APPX){ APPX.openBulk({subject:SUBJ.find(x=>x.subject===bk.dataset.subj), mode:bk.dataset.bulk}); return; }
       const u=e.target.closest('button[data-up]');
       if(u&&window.APPX){
         const s=SUBJ.find(x=>x.subject===u.dataset.subj), l=u.dataset.lid?s.lectures.find(x=>x.id===u.dataset.lid):null;
