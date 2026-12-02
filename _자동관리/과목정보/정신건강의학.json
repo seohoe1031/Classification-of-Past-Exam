@@ -57,7 +57,8 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": ""
+   "memo": "",
+   "show_name": "인간정신의 발달1·2"
   },
   {
    "id": "03",
@@ -82,7 +83,8 @@
    },
    "exam": true,
    "keywords": [],
-   "memo": ""
+   "memo": "",
+   "merged_into": "02"
   },
   {
    "id": "04",
