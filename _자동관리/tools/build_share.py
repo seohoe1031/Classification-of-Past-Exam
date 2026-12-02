@@ -19,9 +19,9 @@ for sh in SHARES:
     os.makedirs(os.path.join(out, subj, 'img'))
     shutil.copy(os.path.join(Q, 'app.html'), os.path.join(out, 'app.html'))
     bank = json.load(open(os.path.join(Q, subj, 'bank.json'), encoding='utf-8'))
-    items = [i for i in bank['items'] if i['k'] == 'p' and a <= i['l'] <= b]
+    items = [i for i in bank['items'] if a <= i['l'] <= b]          # 기출(k=p)과 변형문제 모두
     L = {i['l'] for i in items}
-    E = {i.get('x') or i.get('y') for i in items}
+    E = {i.get('x') or i.get('y') for i in items if i['k'] == 'p'}
     bank = {'exams': [e for e in bank.get('exams', []) if e['x'] in E],
             'lectures': [l for l in bank['lectures'] if l['id'] in L], 'items': items}
     json.dump(bank, open(os.path.join(out, subj, 'bank.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
