@@ -588,6 +588,7 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
       <button type="button" role="tab" id="ptab-sem1" data-g="sem1" data-sem="1" aria-controls="panel-sem1" aria-selected="false" tabindex="-1" hidden>수업 후기</button>
       <button type="button" role="tab" id="ptab-sem1d" data-g="sem1d" data-sem="1" aria-controls="panel-sem1d" aria-selected="false" tabindex="-1" hidden>자료 정리</button>
       <button type="button" role="tab" id="ptab-gichul" data-g="gichul" data-sem="both" aria-controls="panel-gichul" aria-selected="false" tabindex="-1">기출·학습자료</button>
+      <button type="button" id="ptab-quiz" class="plink" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9l1.5 1.5L13 7.5M8.5 15l1.5 1.5L13 13.5M15 9.5h1.5M15 15.5h1.5"/></svg></span><span class="tf">기출 풀이</span><span class="ts" aria-hidden="true">기출 풀이</span></button>
       <button type="button" role="tab" id="ptab-knuts" data-g="knuts" data-sem="both" aria-controls="panel-knuts" aria-selected="false" tabindex="-1">전사본</button>
       <button type="button" role="tab" id="ptab-tools" data-g="tools" data-sem="both" aria-controls="panel-tools" aria-selected="false" tabindex="-1" hidden>PDF 압축</button>
     </div>
@@ -4548,6 +4549,18 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
   ptabs.addEventListener('click',e=>{ if(mq.matches&&e.target.closest('[role=tab]')) window.scrollTo(0,0); });
   // 긴 소개 문단: 두 줄만 보이고 누르면 펼침
   document.addEventListener('click',e=>{ const p=e.target.closest('.s1-head .subtitle'); if(p&&mq.matches) p.classList.toggle('open'); });
+})();
+</script>
+<script>
+/* 「기출 풀이」 버튼: 2학기 화면의 허브(knu1/, knu1/2/)에서만 보이고, 누르면 기출 풀이 앱(knu1/2/quiz/)으로 간다 */
+(function(){
+  const b=document.getElementById('ptab-quiz'); if(!b) return;
+  const sh=document.querySelector('script[src*="shell.js"]');
+  const hub=!!(window.APP&&sh)&&(!Array.isArray(window.APP_ONLY)||window.APP_ONLY.length>1);
+  const upd=s=>{ b.hidden=!hub||s!==2; };
+  upd(typeof SEM!=='undefined'?SEM:2);
+  document.addEventListener('knu1:sem',e=>upd(e.detail));
+  b.addEventListener('click',()=>{ location.href=new URL('2/quiz/',sh.src).href; });
 })();
 </script>
 <style>
