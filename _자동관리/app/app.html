@@ -86,6 +86,16 @@ header.top .today{margin:0; font-size:15px; color:var(--muted); font-variant-num
 .semsw button{font:inherit;font-size:14.5px;font-weight:600;color:var(--muted);background:none;border:0;border-radius:999px;padding:5px 18px;min-height:34px;cursor:pointer}
 .semsw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .ptabs .psep{flex:none; align-self:center; width:1px; height:20px; background:var(--rule); margin:0 6px}
+/* 오른쪽 둥근 버튼: 「PDF 압축」(학기 줄), 「기출 풀이」(탭 줄 끝) */
+.navpill,.ptabs .plink{font:inherit; font-size:14.5px; font-weight:600; color:var(--ink); background:var(--sheet); border:1px solid var(--rule); border-radius:999px; padding:5px 16px; min-height:36px; cursor:pointer; white-space:nowrap}
+.navpill:hover,.ptabs .plink:hover{border-color:var(--ink)}
+.navpill[aria-pressed=true]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.tabs{position:sticky}
+.navpill{position:absolute; right:24px; top:10px}
+.ptabs .plink{flex:none; align-self:center; margin:0 0 0 auto}
+.tt-docs .tt-quiz{font-weight:700}
+@media (min-width:641px){ body.pdfpill #ptab-tools{display:none!important} }
+@media (max-width:640px){ .navpill{display:none!important} .mnav .ptabs .plink{align-self:stretch; border-radius:0; background:none; color:var(--muted); font-size:11.5px} }
 .ctabs{display:flex; gap:6px; padding-block:10px; overflow-x:auto; scrollbar-width:none; border-top:1px solid var(--rule); -webkit-overflow-scrolling:touch}
 .ctabs button{flex:none; font:inherit; font-size:15px; font-weight:500; color:var(--ink); background:transparent; border:1px solid var(--rule); border-radius:999px; padding:6px 15px; min-height:38px; cursor:pointer; white-space:nowrap}
 .ctabs button[aria-selected=true]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
@@ -580,6 +590,7 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
       <button type="button" data-sem="1" aria-pressed="false">1학기</button>
       <button type="button" data-sem="2" aria-pressed="true">2학기</button>
     </div>
+    <button type="button" id="pdfPill" class="navpill" hidden>PDF 압축</button>
     <div class="ptabs" role="tablist" id="ptabs">
       <button type="button" role="tab" id="ptab-tt" data-g="tt" data-sem="2" aria-selected="false" tabindex="-1">시간표</button>
       <button type="button" role="tab" id="ptab-syl" data-g="syl" data-sem="2" aria-selected="false" tabindex="-1">강의계획서</button>
@@ -588,9 +599,9 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
       <button type="button" role="tab" id="ptab-sem1" data-g="sem1" data-sem="1" aria-controls="panel-sem1" aria-selected="false" tabindex="-1" hidden>수업 후기</button>
       <button type="button" role="tab" id="ptab-sem1d" data-g="sem1d" data-sem="1" aria-controls="panel-sem1d" aria-selected="false" tabindex="-1" hidden>자료 정리</button>
       <button type="button" role="tab" id="ptab-gichul" data-g="gichul" data-sem="both" aria-controls="panel-gichul" aria-selected="false" tabindex="-1">기출·학습자료</button>
-      <button type="button" id="ptab-quiz" class="plink" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9l1.5 1.5L13 7.5M8.5 15l1.5 1.5L13 13.5M15 9.5h1.5M15 15.5h1.5"/></svg></span><span class="tf">기출 풀이</span><span class="ts" aria-hidden="true">기출 풀이</span></button>
       <button type="button" role="tab" id="ptab-knuts" data-g="knuts" data-sem="both" aria-controls="panel-knuts" aria-selected="false" tabindex="-1">전사본</button>
       <button type="button" role="tab" id="ptab-tools" data-g="tools" data-sem="both" aria-controls="panel-tools" aria-selected="false" tabindex="-1" hidden>PDF 압축</button>
+      <button type="button" id="ptab-quiz" class="plink" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9l1.5 1.5L13 7.5M8.5 15l1.5 1.5L13 13.5M15 9.5h1.5M15 15.5h1.5"/></svg></span><span class="tf">기출 풀이</span><span class="ts" aria-hidden="true">기출 풀이</span></button>
     </div>
     <div class="ctabs" role="tablist" id="ctabs" aria-label="과목" hidden></div>
   </nav>
@@ -3863,8 +3874,9 @@ window.S3=(function(){
       ].filter(Boolean);
       const s=SUBJ.find(x=>x.cid===l.cid);
       const up=APPM&&!GUEST&&s ? upBtn('study',OWNER()?'now':'mine',s,l,l.stage==='pre'?'올해 필기 올리기':l.s?'필기 다시 올리기':'필기 올리기','tt-doc tt-up') : '';
-      if(!items.length && !up) return '';
-      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${up}</div>`;
+      const qu=s&&window.KNU1_QUIZ&&KNU1_QUIZ.has(s.subject,l.id) ? `<a class="tt-doc tt-quiz" href="${h(KNU1_QUIZ.url(s.subject,l.id))}">Quiz</a>` : '';   // 기출 풀이 앱의 그 수업으로
+      if(!items.length && !up && !qu) return '';
+      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${qu}${up}</div>`;
     }).join('');
     return html;
   }
@@ -4552,15 +4564,43 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
 })();
 </script>
 <script>
-/* 「기출 풀이」 버튼: 2학기 화면의 허브(knu1/, knu1/2/)에서만 보이고, 누르면 기출 풀이 앱(knu1/2/quiz/)으로 간다 */
+/* 기출 풀이 앱(knu1/2/quiz/) 연결 — knu1 껍데기 안에서만.
+   · 「기출 풀이」(탭 줄 끝): 2학기 허브에서 보이고, 오늘(없으면 다음 수업 날) 수업 과목으로 연다
+   · 「PDF 압축」(학기 줄 오른쪽): 전체 허브에서 탭 대신 둥근 버튼으로 (휴대폰은 아래 막대 그대로)
+   · 시간표 수업 칸의 「Quiz」: 그 과목 그 수업 기출 풀이로 (과목·수업 목록은 _자동관리/quiz/index.json) */
 (function(){
-  const b=document.getElementById('ptab-quiz'); if(!b) return;
   const sh=document.querySelector('script[src*="shell.js"]');
-  const hub=!!(window.APP&&sh)&&(!Array.isArray(window.APP_ONLY)||window.APP_ONLY.length>1);
-  const upd=s=>{ b.hidden=!hub||s!==2; };
+  if(!(window.APP&&sh)) return;
+  const qb=document.getElementById('ptab-quiz'), pp=document.getElementById('pdfPill');
+  const hub=!Array.isArray(window.APP_ONLY)||window.APP_ONLY.length>1;
+  const KEY={jindan:'진단의기본',chiryo:'치료의기본',infect:'인체감염학',psych:'정신건강의학',neuro:'신경학',resp:'호흡기·알레르기병학',hum:'사례바탕의료인문1'};
+  let IDX=[];
+  const subj=k=>IDX.find(x=>x.key===k&&x.lectures&&x.lectures.length);
+  const lec=(x,id)=>{ id=String(id); id=(x.alias&&x.alias[id])||id; return x.lectures.includes(id)?id:null; };
+  const url=(k,id)=>new URL('2/quiz/#'+encodeURIComponent(k)+(id?'/'+id:''),sh.src).href;
+  window.KNU1_QUIZ={ has:(k,id)=>{ const x=subj(k); return !!(x&&lec(x,id)); }, url:(k,id)=>{ const x=subj(k); return url(k,x&&id?lec(x,id):null); } };
+  function todayKey(){                      // 오늘 첫 수업 과목, 오늘 수업이 없으면 다음 수업 날
+    if(typeof DATA==='undefined') return null;
+    const t=todayISO();
+    for(const d of DATA){ if(d.d<t) continue;
+      for(const r of d.s||[]){ const k=KEY[sessionCid(d,r[2])]; if(k&&IDX.some(x=>x.key===k)) return k; } }   // 문제가 아직 없는 과목도 그 과목 탭으로(준비 중)
+    return null;
+  }
+  function upd(sem){
+    if(qb) qb.hidden=!hub||sem!==2;
+    if(pp){ const on=hub&&typeof VIEWS!=='undefined'&&VIEWS.includes('tools')&&VIEWS.length>1;
+      pp.hidden=!on; document.body.classList.toggle('pdfpill',on);
+      const tp=document.getElementById('panel-tools'); pp.setAttribute('aria-pressed',String(!!(tp&&!tp.hidden))); }
+  }
   upd(typeof SEM!=='undefined'?SEM:2);
   document.addEventListener('knu1:sem',e=>upd(e.detail));
-  b.addEventListener('click',()=>{ location.href=new URL('2/quiz/',sh.src).href; });
+  if(pp) pp.addEventListener('click',()=>{ select('tools',true); window.scrollTo(0,0); });
+  if(qb) qb.addEventListener('click',()=>{
+    const k=todayKey();
+    if(k) try{ localStorage.setItem('knu1.quiz.today',JSON.stringify({d:todayISO(),key:k})); }catch(e){}
+    location.href=url(k||'',null).replace(/#$/,'');
+  });
+  APP.raw('_자동관리/quiz/index.json').then(t=>{ IDX=JSON.parse(t)||[]; if(typeof renderMain==='function') renderMain(); }).catch(()=>{});
 })();
 </script>
 <style>

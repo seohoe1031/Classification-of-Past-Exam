@@ -17,6 +17,7 @@
 --line:light-dark(#e6e1ea,#2e2836);--vi:light-dark(#4b2a8a,#b9a2ec);--vis:light-dark(#efe9f8,#2a2136);--sa:light-dark(#c2255c,#ff7aa5);
 --sas:light-dark(#fbe8ef,#3a1a26);--ok:light-dark(#0b7a75,#56d3c8);--oks:light-dark(#e2f4f2,#14302e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;
@@ -41,6 +42,8 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:900;lett
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{color:#1b1622}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip.off{color:var(--mut)}.chip small{font-size:11px}
+.home{display:inline-block;color:#fff;opacity:.85;font-size:14px;text-decoration:none;margin-bottom:8px}.home:hover{opacity:1;text-decoration:underline}
 .chip[aria-pressed=true]{border-color:var(--vi);background:var(--vis);color:var(--vi);font-weight:700}
 .qb{border:0;border-radius:12px;padding:12px 18px;font-weight:700;min-height:48px;background:var(--vi);color:#fff}
 :root[data-theme=dark] .qb{color:#1b1622}
@@ -114,6 +117,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 <body>
 <div id="home">
   <header class="qtop"><div class="wrap">
+    <a class="home" id="homeLink" href="../../">← 본과 1학년</a>
     <h1>기출 풀이</h1>
     <p class="sub" id="qsub"></p>
     <div class="big" id="hero"></div>
@@ -428,23 +432,39 @@ document.addEventListener('keydown',e=>{if($('quiz').hidden||e.target.tagName===
   else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')back();
   else if(/^[1-9]$/.test(e.key)){const b=document.querySelector(`.opt[data-i="${e.key}"]`);if(b&&!b.disabled)b.click()}});
 
+const ready=s=>!!(s&&s.lectures&&s.lectures.length);
 function pickSubj(){
-  $('subj').innerHTML=SUBJS.length>1?SUBJS.map(s=>`<button class="chip" data-s="${esc(s.key)}" aria-pressed="${s===SUBJ}">${esc(s.name)}</button>`).join(''):'';
+  $('subj').innerHTML=SUBJS.map(s=>`<button class="chip${ready(s)?'':' off'}" data-s="${esc(s.key)}" aria-pressed="${s===SUBJ}">${esc(s.name)}${ready(s)?'':' <small>준비 중</small>'}</button>`).join('');
   $('subj').hidden=SUBJS.length<2;
   document.querySelector('.qtop h1').textContent=SUBJ.name+' 기출 풀이';$('qsub').textContent=SUBJ.desc||'';
 }
-async function openSubj(s){
-  SUBJ=s;LS='knu1.quiz.'+s.key;try{localStorage.setItem('knu1.quiz.last',s.key)}catch(e){}
+/* 과목 열기 — lec 가 있으면 그 수업 기출(없으면 변형)부터 바로 */
+async function openSubj(s,lec){
+  if(SUBJ===s&&bank.items.length){if(lec)openLec(lec);else if(!$('quiz').hidden)back();return}
+  SUBJ=s;LS='knu1.quiz.'+s.key;if(ready(s))try{localStorage.setItem('knu1.quiz.last',s.key)}catch(e){}
   bank={lectures:[],items:[]};LEC={};gen=[];prog={};opt={mode:'p',year:'all',shuf:false,onlyNew:false};
-  refP=refG=null;loadLocal();pickSubj();$('lecs').innerHTML='<p class="empty">문제를 불러오는 중…</p>';
-  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=d;d.lectures.forEach(L=>LEC[L.id]=L);renderHome()}
+  refP=refG=null;loadLocal();pickSubj();$('quiz').hidden=true;$('home').hidden=false;
+  const body=[$('m-p').parentElement,$('examBox'),$('years'),$('t-shuf').parentElement,$('sync')];
+  if(!ready(s)){body.forEach(e=>e.hidden=true);$('lecs').innerHTML=`<p class="empty">${esc(s.name)}은(는) 아직 풀이 문제가 없어요.<br>준비되면 여기에 생깁니다. 위 과목 탭에서 다른 과목을 고를 수 있어요.</p>`;$('hero').innerHTML='';return}
+  body.forEach(e=>e.hidden=false);$('lecs').innerHTML='<p class="empty">문제를 불러오는 중…</p>';
+  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=d;d.lectures.forEach(L=>LEC[L.id]=L);renderHome();if(lec)openLec(lec)}
   catch(e){$('lecs').innerHTML='<p class="empty">문제 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'}
   sync(s);
 }
-$('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ)openSubj(s)}};
-G('index.json').then(t=>{SUBJS=JSON.parse(t);let last='';try{last=localStorage.getItem('knu1.quiz.last')||''}catch(e){}
-  const want=decodeURIComponent(location.hash.slice(1));
-  openSubj(SUBJS.find(s=>s.key===want)||SUBJS.find(s=>s.key===last)||SUBJS[0])})
+function openLec(id){id=String(id);id=(SUBJ.alias&&SUBJ.alias[id])||id;if(!LEC[id])return;
+  opt.mode=pool('p',id).length?'p':'v';saveLocal();start(id)}
+function route(){
+  const [k,l]=decodeURIComponent(location.hash.slice(1)).split('/');
+  let s=SUBJS.find(x=>x.key===k);
+  if(!s){let t=null,last='';try{t=JSON.parse(localStorage.getItem('knu1.quiz.today')||'null');last=localStorage.getItem('knu1.quiz.last')||''}catch(e){}
+    const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    s=(t&&t.d===iso&&SUBJS.find(x=>x.key===t.key))||SUBJS.find(x=>x.key===last&&ready(x))||SUBJS.find(ready)||SUBJS[0]}
+  openSubj(s,l||null);
+}
+$('homeLink').onclick=e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}};
+$('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ){history.replaceState(null,'',location.pathname+location.search+'#'+encodeURIComponent(s.key));openSubj(s)}}};
+window.addEventListener('hashchange',route);
+G('index.json').then(t=>{SUBJS=JSON.parse(t);route()})
   .catch(()=>{$('lecs').innerHTML='<p class="empty">과목 목록을 불러오지 못했습니다. 새로고침해 주세요.</p>'});
 
 async function sync(s){
