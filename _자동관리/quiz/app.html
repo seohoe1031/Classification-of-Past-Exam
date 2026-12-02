@@ -475,7 +475,7 @@ async function sync(s){
     const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
     const id=await u.id();if(!id||SUBJ!==s)return;db=d;
     const col=window.APP?db.collection('quiz'):db.collection('data/users/'+id);
-    const P=window.APP?s.key+'_':'';refP=col.doc(P+'progress');refG=col.doc(P+'generated');
+    const P=s.key+'_';   // 과목마다 따로 (문항 id 가 과목끼리 겹칠 수 있음)refP=col.doc(P+'progress');refG=col.doc(P+'generated');
     const timer=setTimeout(()=>{$('sync').textContent='동기화 응답이 늦어 이 기기에 저장 중'},10000);
     const [sp,sg]=await Promise.all([refP.get(),refG.get()]);clearTimeout(timer);
     merge({p:sp.exists?sp.data().p:'{}',g:sg.exists?sg.data().g:'[]'});
