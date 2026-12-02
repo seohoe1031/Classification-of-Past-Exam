@@ -225,7 +225,7 @@ function renderHome(){
     if(opt.mode==='w'&&!list.length)return'';
     const w=t.n?t.ok/t.n*100:0,r=t.n?t.bad/t.n*100:0;
     const ct=opt.mode==='w'?`오답 ${t.n}`:`${t.ok+t.bad}/${t.n}`;
-    return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${esc(L.t)}</span> <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`}).join('');
+    return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${(SUBJ.dropped||[]).includes(L.id)?`<s title="올해(2026) 시간표에 없는 수업">${esc(L.t)}</s>`:esc(L.t)}</span> <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`}).join('');
   const aiBox=opt.mode==='v'&&window.APP&&SUBJ.ai&&ART_URL?`<div class="gen" style="margin-top:0"><h3>AI로 변형문제 만들기</h3><p class="note">내 Claude 계정으로 수업별 변형문제를 만들어 풀 수 있어요(claude.ai 로그인 필요, 만든 문제는 내 계정에만 저장).</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`:'';
   $('lecs').innerHTML=aiBox+(rows||'<p class="empty">아직 틀린 문제가 없습니다.</p>');
 }
