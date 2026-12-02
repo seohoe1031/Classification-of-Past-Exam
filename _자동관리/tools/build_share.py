@@ -1,0 +1,41 @@
+"""친구 공유용 기출 풀이 데이터 — 원본 저장소 전체 대신 공유할 부분만 따로 복사한다.
+knu1/share/<이름>/data/ 에 놓이고, 공유용 앱은 이 폴더만 읽는다(원본 저장소 주소를 쓰지 않음).
+usage: python -I build_share.py <원본 저장소 루트> <knu1 저장소 루트>
+공유를 늘리거나 범위를 바꾸려면 아래 SHARES 를 고친다. (knu1/apps.js 의 같은 path 항목에 qdata: 'data/' 가 있어야 함)"""
+import json, os, re, shutil, sys
+
+SHARES = [
+    # path: knu1 안 공유 앱 주소 · subj: 과목 · lecs: 수업 번호 범위(그 수업 기출은 어느 시험이든 다)
+    {'path': 'share/psy1', 'subj': '정신건강의학', 'lecs': ('01', '31')},
+]
+
+src, dst = sys.argv[1], sys.argv[2]
+Q = os.path.join(src, '_자동관리', 'quiz')
+for sh in SHARES:
+    out = os.path.join(dst, *sh['path'].split('/'), 'data')
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    subj, (a, b) = sh['subj'], sh['lecs']
+    os.makedirs(os.path.join(out, subj, 'img'))
+    shutil.copy(os.path.join(Q, 'app.html'), os.path.join(out, 'app.html'))
+    bank = json.load(open(os.path.join(Q, subj, 'bank.json'), encoding='utf-8'))
+    items = [i for i in bank['items'] if i['k'] == 'p' and a <= i['l'] <= b]
+    L = {i['l'] for i in items}
+    E = {i.get('x') or i.get('y') for i in items}
+    bank = {'exams': [e for e in bank.get('exams', []) if e['x'] in E],
+            'lectures': [l for l in bank['lectures'] if l['id'] in L], 'items': items}
+    json.dump(bank, open(os.path.join(out, subj, 'bank.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    idx = [s for s in json.load(open(os.path.join(Q, 'index.json'), encoding='utf-8')) if s['key'] == subj]
+    for s in idx:
+        s['lectures'] = [l for l in s.get('lectures', []) if l in L]
+        s['alias'] = {k: v for k, v in s.get('alias', {}).items() if v in L and a <= k <= b}
+        s.pop('notes', None)
+    json.dump(idx, open(os.path.join(out, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    imgs = set()
+    for i in items:
+        v = i.get('img')
+        imgs.update(v if isinstance(v, list) else [v] if v else [])
+    have = set(os.listdir(os.path.join(Q, subj, 'img')))
+    for f in sorted(imgs & have):
+        shutil.copy(os.path.join(Q, subj, 'img', f), os.path.join(out, subj, 'img', f))
+    print(sh['path'], len(items), '문항', len(L), '수업', len(imgs & have), '그림', '빠진 그림', sorted(imgs - have))
