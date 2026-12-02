@@ -172,7 +172,12 @@ const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
 const QDIR='_자동관리/quiz/';
 const G=(p,as='text')=>(window.APP&&APP.raw)?APP.raw(QDIR+p,as):fetch(encodeURI(p)).then(r=>{if(!r.ok)throw new Error(r.status);return as==='blob'?r.blob():r.text()});
 let SUBJ=null,SUBJS=[];
-const ART_URL='https://claude.ai/artifact/P1oHmZSD7e6moejE21GL6z'; /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
+let ART_URL='https://claude.ai/artifact/P1oHmZSD7e6moejE21GL6z';
+/* 공유용 앱(knu1 apps.js 의 qsubj·qexams): 한 과목, 고른 시험의 기출만 */
+const QF=window.APP_QUIZ||null;if(QF&&QF.art)ART_URL=QF.art;
+function qfilter(d){if(!QF||!QF.exams)return d;const X=new Set(QF.exams);
+  const items=d.items.filter(i=>i.k==='p'&&X.has(i.x||i.y)),L=new Set(items.map(i=>i.l));
+  return Object.assign({},d,{exams:(d.exams||[]).filter(e=>X.has(e.x)),lectures:d.lectures.filter(l=>L.has(l.id)),items})} /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
 let LS='knu1.quiz';
 const IMGU={};
 function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(im=>{const f=im.dataset.src;im.removeAttribute('data-src');
@@ -444,7 +449,7 @@ const ready=s=>!!(s&&s.lectures&&s.lectures.length);
 function pickSubj(){
   $('subj').innerHTML=SUBJS.map(s=>`<button class="chip${ready(s)?'':' off'}" data-s="${esc(s.key)}" aria-pressed="${s===SUBJ}">${esc(s.name)}${ready(s)?'':' <small>준비 중</small>'}</button>`).join('');
   $('subj').hidden=SUBJS.length<2;
-  document.querySelector('.qtop h1').textContent=SUBJ.name+' 기출 풀이';$('qsub').textContent=SUBJ.desc||'';
+  document.querySelector('.qtop h1').textContent=(QF&&QF.title)||SUBJ.name+' 기출 풀이';$('qsub').textContent=SUBJ.desc||'';
 }
 /* 과목 열기 — lec 가 있으면 그 수업 기출(없으면 변형)부터 바로 */
 async function openSubj(s,lec){
@@ -455,7 +460,7 @@ async function openSubj(s,lec){
   const body=[$('m-p').parentElement,$('examBox'),$('years'),$('t-shuf').parentElement,$('sync')];
   if(!ready(s)){body.forEach(e=>e.hidden=true);$('lecs').innerHTML=`<p class="empty">${esc(s.name)}은(는) 아직 풀이 문제가 없어요.<br>준비되면 여기에 생깁니다. 위 과목 탭에서 다른 과목을 고를 수 있어요.</p>`;$('hero').innerHTML='';return}
   body.forEach(e=>e.hidden=false);$('lecs').innerHTML='<p class="empty">문제를 불러오는 중…</p>';
-  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=d;d.lectures.forEach(L=>LEC[L.id]=L);renderHome();if(lec)openLec(lec)}
+  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=qfilter(d);bank.lectures.forEach(L=>LEC[L.id]=L);renderHome();if(lec)openLec(lec)}
   catch(e){$('lecs').innerHTML='<p class="empty">문제 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'}
   sync(s);
 }
@@ -472,7 +477,8 @@ function route(){
 $('homeLink').onclick=e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}};
 $('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ){history.replaceState(null,'',location.pathname+location.search+'#'+encodeURIComponent(s.key));openSubj(s)}}};
 window.addEventListener('hashchange',route);
-G('index.json').then(t=>{SUBJS=JSON.parse(t);route()})
+if(QF)$('homeLink').style.display='none';
+G('index.json').then(t=>{SUBJS=JSON.parse(t);if(QF)SUBJS=SUBJS.filter(s=>s.key===QF.subj).map(s=>Object.assign({},s,QF.desc?{desc:QF.desc}:{}));route()})
   .catch(()=>{$('lecs').innerHTML='<p class="empty">과목 목록을 불러오지 못했습니다. 새로고침해 주세요.</p>'});
 
 async function sync(s){
