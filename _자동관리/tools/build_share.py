@@ -38,4 +38,6 @@ for sh in SHARES:
     have = set(os.listdir(os.path.join(Q, subj, 'img')))
     for f in sorted(imgs & have):
         shutil.copy(os.path.join(Q, subj, 'img', f), os.path.join(out, subj, 'img', f))
+    # 어느 원본에서 복사했는지 (워크플로가 GITHUB_SHA 를 넘겨줌, 손으로 돌리면 'local')
+    json.dump({'src': os.environ.get('GITHUB_SHA', 'local')[:7]}, open(os.path.join(out, 'version.json'), 'w', encoding='utf-8'))
     print(sh['path'], len(items), '문항', len(L), '수업', len(imgs & have), '그림', '빠진 그림', sorted(imgs - have))
