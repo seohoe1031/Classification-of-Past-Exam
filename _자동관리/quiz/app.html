@@ -207,10 +207,10 @@ function stat(list){let ok=0,bad=0;for(const it of list){if(done(it.id)){prog[it
 function renderHome(){
   for(const m of['p','v','w'])$('m-'+m).setAttribute('aria-pressed',opt.mode===m);
   const yrs=$('years');
-  yrs.innerHTML=opt.mode==='p'?['all','2023','2024','2025'].map(y=>`<button class="chip" data-y="${y}" aria-pressed="${opt.year===y}">${y==='all'?'전체 연도':y}</button>`).join(''):'';
+  yrs.innerHTML=opt.mode==='p'?['all',...YEARS()].map(y=>`<button class="chip" data-y="${y}" aria-pressed="${opt.year===y}">${y==='all'?'전체 연도':y}</button>`).join(''):'';
   yrs.hidden=opt.mode!=='p';
   $('examBox').hidden=opt.mode!=='p';
-  $('exam').innerHTML=['2023','2024','2025'].map(y=>{const l=bank.items.filter(i=>i.k==='p'&&i.y===y),t=stat(l);return`<button class="ex" data-ey="${y}"><b>${y}</b><span>${t.ok+t.bad}/${t.n} 풀이${t.ok+t.bad?` · ${Math.round(t.ok/(t.ok+t.bad)*100)}%`:''}</span><span class="bar"><i class="g" style="width:${t.n?t.ok/t.n*100:0}%"></i><i class="r" style="width:${t.n?t.bad/t.n*100:0}%"></i></span></button>`}).join('');
+  $('exam').innerHTML=EXAMS().map(({x:y,t:ttl})=>{const l=bank.items.filter(i=>i.k==='p'&&(i.x||i.y)===y),t=stat(l);return`<button class="ex" data-ey="${esc(y)}"><b>${esc(ttl)}</b><span>${t.ok+t.bad}/${t.n} 풀이${t.ok+t.bad?` · ${Math.round(t.ok/(t.ok+t.bad)*100)}%`:''}</span><span class="bar"><i class="g" style="width:${t.n?t.ok/t.n*100:0}%"></i><i class="r" style="width:${t.n?t.bad/t.n*100:0}%"></i></span></button>`}).join('');
   $('t-shuf').setAttribute('aria-pressed',opt.shuf);$('t-new').setAttribute('aria-pressed',opt.onlyNew);
   const A=all(),s=stat(A),past=A.filter(i=>i.k==='p').length,vars=A.length-past,wrong=A.filter(i=>prog[i.id]&&prog[i.id].c===0).length;
   $('hero').innerHTML=`<div><b>${past}</b><span>기출</span></div><div><b>${vars}</b><span>변형${gen.length?` (AI ${gen.length})`:''}</span></div><div><b>${s.ok+s.bad}</b><span>푼 문제</span></div><div><b>${s.ok+s.bad?Math.round(s.ok/(s.ok+s.bad)*100):0}%</b><span>정답률</span></div><div><b>${wrong}</b><span>오답</span></div>`;
@@ -231,11 +231,15 @@ function start(lec){
   $('qttl').textContent=`${{p:'기출',v:'변형',w:'오답'}[opt.mode]} · ${lname}`;
   $('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
 }
+/* 시험: bank.exams 가 있으면 그것(한 해에 시험이 둘 이상), 없으면 연도마다 하나 */
+function YEARS(){return[...new Set(bank.items.filter(i=>i.k==='p').map(i=>i.y))].sort()}
+function EXAMS(){return bank.exams||YEARS().map(y=>({x:y,t:y}))}
+function exLabel(it){const e=it.x&&bank.exams&&bank.exams.find(e=>e.x===it.x);return e?e.t:it.y}
 function startExam(y,resume){
-  curLec=null;examY=y;const list=bank.items.filter(i=>i.k==='p'&&i.y===y).sort((a,b)=>a.n-b.n);
+  curLec=null;examY=y;const list=bank.items.filter(i=>i.k==='p'&&(i.x||i.y)===y).sort((a,b)=>a.n-b.n);
   queue=list.map(i=>i.id);qi=0;
   if(resume){const k=list.findIndex(i=>!done(i.id));if(k>0)qi=k}
-  $('qttl').textContent=`${y} 기출 · 시험지 순서`;
+  $('qttl').textContent=`${(EXAMS().find(e=>e.x===y)||{t:y}).t} 기출 · 시험지 순서`;
   $('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
 }
 function byId(id){return all().find(i=>i.id===id)}
@@ -250,7 +254,7 @@ function renderQ(){
   const skip=(firstNew>=0&&firstNew!==qi)?`<div class="row" style="margin-top:12px"><button class="qb ghost" id="toNew" style="width:100%">안 푼 첫 문제로 이동 · ${firstNew+1}번째 (남은 ${left}개)</button></div>`:(n&&firstNew<0?`<p class="note" style="margin-top:12px">이 목록은 모두 풀었습니다.</p>`:'');
   if(!n){m.innerHTML=keyBox+`<p class="empty">${opt.onlyNew?'안 푼 문제가 없습니다.':'문제가 없습니다.'}</p>`+genBox;bindGen();return}
   const it=byId(queue[qi]);if(!it){m.innerHTML='<p class="empty">문제를 찾을 수 없습니다.</p>';return}
-  const tag=it.k==='p'?`<span class="k">${it.y} 기출 ${it.n}번</span><span>출제 ${esc(it.au)}</span><span>${esc(LEC[it.l].t)}</span>`
+  const tag=it.k==='p'?`<span class="k">${esc(exLabel(it))} 기출 ${it.n}번</span><span>출제 ${esc(it.au)}</span><span>${esc(LEC[it.l].t)}</span>`
     :`<span class="k">${it.k==='g'?'AI 문제'+(it.gs?' · '+esc(it.gs):''):'변형'}</span>${it.fl?'<span style="color:var(--sa);font-weight:700">정답 의심</span>':''}<span>${esc(LEC[it.l].t)}</span>${it.src?`<span>원본 ${esc(it.src.replace('-','년 ').replace(/^(\d\d)/,'20$1'))}번</span>`:''}`;
   const imgs=(it.img||[]).map(f=>`<img data-src="${esc(f)}" alt="문제 ${esc(it.n)} 자료">`).join('');
   const multi=it.a&&it.a.length>1;
