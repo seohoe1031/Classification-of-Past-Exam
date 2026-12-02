@@ -172,6 +172,7 @@ const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
 const QDIR='_자동관리/quiz/';
 const G=(p,as='text')=>(window.APP&&APP.raw)?APP.raw(QDIR+p,as):fetch(encodeURI(p)).then(r=>{if(!r.ok)throw new Error(r.status);return as==='blob'?r.blob():r.text()});
 let SUBJ=null,SUBJS=[];
+const ART_URL='https://claude.ai/artifact/P1oHmZSD7e6moejE21GL6z'; /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
 let LS='knu1.quiz';
 const IMGU={};
 function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(im=>{const f=im.dataset.src;im.removeAttribute('data-src');
@@ -219,7 +220,8 @@ function renderHome(){
     const w=t.n?t.ok/t.n*100:0,r=t.n?t.bad/t.n*100:0;
     const ct=opt.mode==='w'?`오답 ${t.n}`:`${t.ok+t.bad}/${t.n}`;
     return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${esc(L.t)}</span> <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`}).join('');
-  $('lecs').innerHTML=rows||'<p class="empty">아직 틀린 문제가 없습니다.</p>';
+  const aiBox=opt.mode==='v'&&window.APP&&SUBJ.ai&&ART_URL?`<div class="gen" style="margin-top:0"><h3>AI로 변형문제 만들기</h3><p class="note">내 Claude 계정으로 수업별 변형문제를 만들어 풀 수 있어요(claude.ai 로그인 필요, 만든 문제는 내 계정에만 저장).</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`:'';
+  $('lecs').innerHTML=aiBox+(rows||'<p class="empty">아직 틀린 문제가 없습니다.</p>');
 }
 
 function start(lec){
@@ -305,21 +307,20 @@ function feedback(it,ok,short,quiet){
   if(!quiet)$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
 
 function genPanel(){
-  if(!sample)return`<div class="gen"><h3>변형문제 더 만들기</h3><p class="note">AI로 새 문제 만들기는 이 앱에서는 아직 안 됩니다. 지금 있는 변형문제를 풀어 보세요.</p></div>`;
+  if(!sample)return SUBJ.ai&&ART_URL&&window.APP?`<div class="gen"><h3>AI로 변형문제 만들기</h3><p class="note">Claude 아티팩트에서 내 Claude 계정으로 이 과목 기출을 변형한 새 문제를 만들어 풀 수 있습니다. claude.ai 로그인이 필요하고, 만든 문제와 풀이 기록은 내 계정에만 저장됩니다.</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`
+    :`<div class="gen"><h3>변형문제 더 만들기</h3><p class="note">AI로 새 문제 만들기는 이 과목에서는 아직 안 됩니다. 지금 있는 변형문제를 풀어 보세요.</p></div>`;
   const lec=curLec||(queue.length?byId(queue[qi]).l:null);
   const opts=bank.lectures.map(L=>`<option value="${L.id}"${L.id===lec?' selected':''}>${L.id} ${esc(L.t)}</option>`).join('');
-  return`<div class="gen"><h3>AI로 새 문제 5개 만들기</h3><p class="note">올해(2026) 수업 정리본의 내용을 한 구간씩 차례로 읽어 문제를 만들고, 기출은 출제 형식과 자주 묻는 포인트를 맞추는 데 참고합니다. 누를 때마다 정리본의 다음 구간으로 넘어가 수업 전체를 고르게 다룹니다.</p>
+  return`<div class="gen"><h3>AI로 새 문제 5개 만들기</h3>${SUBJ.notes?'':`<p class="note">이 수업 기출을 바탕으로 환자 정보·수치·보기를 바꾼 변형문제를 만들고, AI가 한 번 더 풀어 정답이 확실한 문제만 남깁니다.</p>`}<p class="note"${SUBJ.notes?'':' hidden'}>올해(2026) 수업 정리본의 내용을 한 구간씩 차례로 읽어 문제를 만들고, 기출은 출제 형식과 자주 묻는 포인트를 맞추는 데 참고합니다. 누를 때마다 정리본의 다음 구간으로 넘어가 수업 전체를 고르게 다룹니다.</p>
   <div class="row"><select id="genLec" class="chip" style="flex:1 1 100%;min-width:0">${opts}</select>
-  <select id="genSrc" class="chip" style="flex:1"><option value="n">정리본 중심</option><option value="p">기출 변형 중심</option></select>
+  <select id="genSrc" class="chip" style="flex:1"${SUBJ.notes?'':' hidden'}>${SUBJ.notes?'<option value="n">정리본 중심</option>':''}<option value="p">기출 변형 중심</option></select>
   <button class="qb" id="genGo"${genBusy?' disabled':''}>만들기</button></div>
   <div class="row"><button class="qb ghost" id="genRev"${genBusy?' disabled':''}>이 수업 AI 문제 정답 일괄 검토</button></div><div class="st" id="genSt"></div></div>`}
 function bindJump(){const g=$('jumpGo');if(!g)return;const f=()=>{const v=+$('jumpN').value;const k=queue.findIndex(id=>byId(id).n===v);if(k<0)return toast('없는 번호입니다');qi=k;renderQ();window.scrollTo({top:0})};g.onclick=f;$('jumpN').onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();f()}}}
 function bindGen(){if($('genGo'))$('genGo').onclick=()=>generate($('genLec').value,$('genSrc').value);if($('genRev'))$('genRev').onclick=()=>reviewLec($('genLec').value)}
 async function verify(list,excerpt){
   const qs=list.map((x,i)=>`${i+1}. ${x.q}\n${x.o.map((o,j)=>`  ${j+1}) ${o}`).join('\n')}\n  [출제자 정답: ${x.a.join(',')} / 해설: ${x.e}]`).join('\n\n');
-  const prompt=`의대 감염학 문제 검수자다. 각 문제를 직접 풀고, 출제자 정답이 (1) 의학적으로 맞고 (2) 해설 내용과 같은 보기를 가리키는지 확인하라. 근거는 아래 정리본 발췌와 표준 교과서 지식.
-정리본 발췌:
-${excerpt.slice(0,5000)}
+  const prompt=`의대 ${SUBJ.name} 문제 검수자다. 각 문제를 직접 풀고, 출제자 정답이 (1) 의학적으로 맞고 (2) 해설 내용과 같은 보기를 가리키는지 확인하라. 근거는 ${excerpt?'아래 정리본 발췌와 ':''}표준 교과서 지식(진단 기준은 최신판).${excerpt?'\n정리본 발췌:\n'+excerpt.slice(0,5000):''}
 
 문제:
 ${qs}
@@ -357,26 +358,28 @@ async function notesFor(lec){if(NOTES[lec])return NOTES[lec];
   for(const l of lines){if(cur.length+l.length>6500&&cur.length>2000){chunks.push(cur);cur=''}cur+=l+'\n'}
   if(cur.trim())chunks.push(cur);NOTES[lec]=chunks;return chunks}
 async function generate(lec,src){
-  if(!sample||genBusy)return;genBusy=true;$('genGo').disabled=true;const st=$('genSt');st.textContent='정리본을 읽는 중…';
+  if(!sample||genBusy)return;genBusy=true;$('genGo').disabled=true;const st=$('genSt');st.textContent='준비하는 중…';
   const L=LEC[lec];const chunks=await notesFor(lec);
   let cur=0;try{cur=+(JSON.parse(localStorage.getItem(LS+'_cur')||'{}')[lec]||0)}catch(e){}
   const ci=chunks.length?cur%chunks.length:0,excerpt=chunks.length?chunks[ci]:'';
   try{const m=JSON.parse(localStorage.getItem(LS+'_cur')||'{}');m[lec]=ci+1;localStorage.setItem(LS+'_cur',JSON.stringify(m))}catch(e){}
-  const past=bank.items.filter(i=>i.l===lec&&i.k==='p').slice(0,src==='p'?14:8);
+  const past=bank.items.filter(i=>i.l===lec&&i.k==='p').sort(()=>Math.random()-.5).slice(0,(src==='p'||!chunks.length)?14:8);
   const vars=all().filter(i=>i.l===lec&&i.k!=='p').map(i=>'- '+i.q.slice(0,80)).join('\n');
-  const pastTxt=past.map(p=>`[${p.y}-${p.n}] ${p.q.slice(0,300)}\n보기: ${(p.o||[]).map((o,i)=>(i+1)+') '+o).join(' / ')}\n정답: ${p.sa||p.a.join(',')}${src==='p'?'\n해설: '+(p.e||'').slice(0,220):''}`).join('\n\n');
-  const focus=src==='p'
+  const pastTxt=past.map(p=>`[${p.y}-${p.n}] ${p.q.slice(0,300)}\n보기: ${(p.o||[]).map((o,i)=>(i+1)+') '+o).join(' / ')}\n정답: ${p.sa||p.a.join(',')}${(src==='p'||!chunks.length)?'\n해설: '+(p.e||'').slice(0,220):''}`).join('\n\n');
+  const focus=!chunks.length
+   ?`아래 기출의 변형을 만든다. 같은 개념을 묻되 환자 나이·성별·병력·증상 기간·검사 수치·보기 구성을 바꿔라. 문제를 그대로 베끼지 말고, 기출 정답·해설이 짚는 핵심 포인트를 다른 각도에서 묻는 문제도 섞어라. 정답과 해설은 기출 정답·해설과 표준 교과서(진단 기준은 최신판) 지식에 맞춰라.`
+   :src==='p'
    ?`1순위는 아래 기출의 변형이다. 같은 개념을 묻되 환자 나이·병력·검사 수치·보기 구성을 바꿔라. 정답과 해설은 아래 「올해 수업 정리본 발췌」의 내용(올해 기준·수치·권고)에 맞춰라 — 기출 정답이 정리본의 올해 내용과 다르면 정리본을 따른다.`
    :`1순위 출제 근거는 아래 「올해 수업 정리본 발췌」다. 이 발췌에 실제로 적힌 올해(2026) 수업 내용 — 교수님이 강조한 곳, 올해 새로 들어온 내용, 바뀐 지침·수치, 표와 감별 포인트 — 에서 문제를 내라. 발췌에 없는 지식으로 문제를 만들지 마라. "작년"이라고 표시된 내용과 올해 내용이 다르면 올해 내용을 정답 근거로 삼는다. 기출은 출제 형식(증례형·5지선다·자주 묻는 포인트)을 맞추는 참고로만 쓴다.`;
-  const prompt=`너는 경북대 의대 본과 1학년 「인체감염학」 출제 교수다. 이 수업의 새 5지선다 문제 5개를 만들어라.
+  const prompt=`너는 경북대 의대 본과 1학년 「${SUBJ.name}」 출제 교수다. 이 수업의 새 5지선다 문제 5개를 만들어라.
 ${focus}
-규칙: 한국어(약제·균 이름은 영어 가능), 5문제 중 3개 이상은 환자 증례형, 정답은 하나(문제에 "두 가지"라고 쓴 경우만 복수), 오답 보기도 그럴듯하게. 해설은 1–3문장으로 정답 근거와 함정 보기를 설명하고, 근거가 정리본 어디에 있는지 짧게 밝혀라(예: "정리본: 올해 진단 기준 표"). 이미 있는 문제와 겹치지 않게.
+규칙: 한국어(약물·질환·균 이름은 영어 가능), 5문제 중 3개 이상은 환자 증례형, 정답은 하나(문제에 "두 가지"라고 쓴 경우만 복수), 오답 보기도 그럴듯하게. 해설은 1–3문장으로 정답 근거와 함정 보기를 설명하고, ${chunks.length?'근거가 정리본 어디에 있는지 짧게 밝혀라(예: "정리본: 올해 진단 기준 표")':'바탕이 된 기출을 짧게 밝혀라(예: "2024-1 44번 변형")'}. 이미 있는 문제와 겹치지 않게.
 수업: ${lec} ${L.t} (담당: ${L.pr||''})
 수업 핵심: ${L.key}
 
-「올해 수업 정리본 발췌」(${chunks.length?`${ci+1}/${chunks.length} 구간`:'없음'}):
-${excerpt||'(정리본을 불러오지 못함 — 수업 핵심만 참고)'}
-
+${chunks.length?`「올해 수업 정리본 발췌」(${ci+1}/${chunks.length} 구간):
+${excerpt}
+`:''}
 기출(형식 참고):
 ${pastTxt||'(이 수업으로 분류된 기출 없음)'}
 
@@ -386,11 +389,12 @@ ${vars||'(없음)'}
 출력은 JSON 배열 하나만, 설명이나 코드블록 없이:
 [{"q":"문제","o":["보기1","보기2","보기3","보기4","보기5"],"e":"해설","a":[정답번호]}]
 각 문제는 해설(e)을 먼저 쓰고, a에는 해설이 정답이라고 결론 낸 보기의 번호(1부터)를 넣어라. 해설과 a가 가리키는 보기가 반드시 같아야 한다.`;
-  st.textContent=`정리본 ${chunks.length?`${ci+1}/${chunks.length} 구간`:''}으로 문제를 만드는 중… (30초 안팎)`;
+  const via=chunks.length?`정리본 ${ci+1}/${chunks.length} 구간으로`:'기출을 바탕으로';
+  st.textContent=`${via} 문제를 만드는 중… (30초 안팎)`;
   try{
-    const r=await sample(prompt,{modelTier:'default',onText:({text})=>{st.textContent=`정리본 ${chunks.length?`${ci+1}/${chunks.length} 구간`:''}으로 만드는 중… `+Math.min(99,Math.round(text.length/40))+'%'}});
+    const r=await sample(prompt,{modelTier:'default',onText:({text})=>{st.textContent=`${via} 만드는 중… `+Math.min(99,Math.round(text.length/40))+'%'}});
     const t=r.text||'';const s=t.indexOf('['),e=t.lastIndexOf(']');const arr=JSON.parse(t.slice(s,e+1));
-    const ok=[];const base=Date.now();const tagSrc=src==='p'?'기출 변형':`정리본 ${ci+1}/${chunks.length}`;
+    const ok=[];const base=Date.now();const tagSrc=(src==='p'||!chunks.length)?'기출 변형':`정리본 ${ci+1}/${chunks.length}`;
     arr.forEach((x,i)=>{if(!x||typeof x.q!=='string'||!Array.isArray(x.o)||x.o.length<3||x.o.length>8)return;
       const o=x.o.map(String),a=(Array.isArray(x.a)?x.a:[x.a]).map(Number).filter(n=>n>=1&&n<=o.length);
       if(!a.length)return;ok.push({id:'g'+base+'_'+i,k:'g',l:lec,q:x.q.slice(0,1500),o,a,e:String(x.e||'').slice(0,1500),gs:tagSrc})});
@@ -402,7 +406,7 @@ ${vars||'(없음)'}
     gen.push(...ok);if(gen.length>300)gen=gen.slice(-300);persist(true);
     if(opt.mode==='v'&&(!curLec||curLec===lec)){const was=queue.length;queue.push(...ok.map(o=>o.id));if(!was){qi=0}}
     genBusy=false;renderQ();toast(`${LEC[lec].t} 새 문제 ${ok.length}개 추가`);
-    const st2=$('genSt');if(st2)st2.textContent=`${ok.length}개 추가됨(${tagSrc})${dropped?` · 정답이 불확실한 ${dropped}개는 검토에서 뺐습니다`:''} — 목록 끝에 붙었습니다. 다시 누르면 다음 구간으로 만듭니다.`;
+    const st2=$('genSt');if(st2)st2.textContent=`${ok.length}개 추가됨(${tagSrc})${dropped?` · 정답이 불확실한 ${dropped}개는 검토에서 뺐습니다`:''} — 목록 끝에 붙었습니다.${chunks.length?' 다시 누르면 다음 구간으로 만듭니다.':''}`;
   }catch(err){genBusy=false;const msg=err&&err.code==='rate_limited'?'잠시 후 다시 시도해 주세요(요청이 많음).':err&&err.code==='not_granted'?'AI 사용 허용이 필요합니다.':'만들지 못했습니다: '+(err&&err.message||'오류');
     if($('genSt'))$('genSt').textContent=msg;if($('genGo'))$('genGo').disabled=false}
 }
