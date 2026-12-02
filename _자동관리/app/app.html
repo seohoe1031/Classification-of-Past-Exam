@@ -3441,12 +3441,12 @@ window.APPX=(function(){
     for(const n of nums){ const l=L.find(x=>parseInt(x.id,10)===n); if(l) return l; }
     return null;
   }
-  function openBulk({subject:s, mode}){
+  function openBulk({subject:s, mode, lecture:def}){
     const now=mode==='now';
     const L=s.lectures.filter(l=>l.dir||l.folder);
     const opts=L.map(l=>`<option value="${h(l.id)}">${h(l.id)} ${h(l.show||l.name)}${(l.notes||[]).includes(String(YEAR))?' · 올해 필기 있음':''}</option>`).join('');
     const w=sheet(`${s.name||s.subject} · 필기본 여러 개 올리기`, `
-      <p class="ax-msg">올해(${YEAR}) 필기본 여러 개를 한 번에 올립니다. 파일 이름에 수업 번호나 이름이 있으면 수업을 미리 골라 둡니다. 맞는지 확인하고 올리세요.</p>
+      <p class="ax-msg">올해(${YEAR}) 필기본 여러 개를 한 번에 올립니다. 파일 이름에 수업 번호나 이름이 있으면 수업을 미리 골라 둡니다${def?`(못 맞히면 ${h(def.id)} ${h(def.show||def.name)})`:''}. 맞는지 확인하고 올리세요.</p>
       <label class="ax-drop" id="ax-drop"><input id="ax-bf" type="file" accept=".pdf,.png,.jpg,.jpeg,.md,.docx,.pptx" multiple hidden>파일을 여기에 끌어다 놓거나 <b>눌러서 고르세요</b> (여러 개 가능)</label>
       <table class="ax-bk" id="ax-bk"></table>
       <label class="ax-opt"><input type="checkbox" id="ax-make"><span>${now?'올린 뒤 수업마다 「바로 만들기」 요청 (GitHub에서 Claude가 학습자료 수업 후판을 만듭니다)':'올린 뒤 내 Claude Code로 이 수업들 학습자료 만들기'}</span></label>
@@ -3464,7 +3464,7 @@ window.APPX=(function(){
       const go=w.acts.querySelector('#ax-go'); if(go&&!go.dataset.done) go.textContent=rows.length?`${rows.length}개 올리기`:'올리기';
     }
     function add(list){
-      [...list].forEach(f=>{ if(!rows.some(r=>r.file.name===f.name&&r.file.size===f.size)){ const g=guessLec(f.name,L); rows.push({file:f, lid:g?g.id:''}); } });
+      [...list].forEach(f=>{ if(!rows.some(r=>r.file.name===f.name&&r.file.size===f.size)){ const g=guessLec(f.name,L)||def; rows.push({file:f, lid:g?g.id:''}); } });
       rows.sort((a,b)=>(a.lid||'zz').localeCompare(b.lid||'zz')||a.file.name.localeCompare(b.file.name));
       paint();
     }
@@ -3989,14 +3989,17 @@ window.S3=(function(){
       const s=SUBJ.find(x=>x.cid===l.cid);
       const up=APPM&&!GUEST&&s ? upBtn('study',OWNER()?'now':'mine',s,l,l.stage==='pre'?'올해 필기 올리기':l.s?'필기 다시 올리기':'필기 올리기','tt-doc tt-up') : '';
       const qu=s&&window.KNU1_QUIZ&&KNU1_QUIZ.has(s.subject,l.id) ? `<a class="tt-doc tt-quiz" href="${h(KNU1_QUIZ.url(s.subject,l.id))}">Quiz</a>` : '';   // 기출 풀이 앱의 그 수업으로
+      const bulk=up ? `<button type="button" class="tt-doc tt-up tt-bulk" data-bulk="${OWNER()?'now':'mine'}" data-subj="${h(s.subject)}" data-lid="${h(l.id)}">여러 개 올리기</button>` : '';
       if(!items.length && !up && !qu) return '';
-      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${qu}${up}</div>`;
+      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${qu}${up}${bulk}</div>`;
     }).join('');
     return html;
   }
 
   if(APPM) document.addEventListener('click',e=>{
     if(!window.APPX) return;
+    const bk=e.target.closest('button.tt-bulk[data-bulk]');
+    if(bk){ const s=SUBJ.find(x=>x.subject===bk.dataset.subj); if(s) APPX.openBulk({subject:s, mode:bk.dataset.bulk, lecture:s.lectures.find(x=>x.id===bk.dataset.lid)}); return; }
     const u=e.target.closest('button.tt-up[data-up]');
     if(u){ const s=SUBJ.find(x=>x.subject===u.dataset.subj), l=s&&s.lectures.find(x=>x.id===u.dataset.lid);
       if(l) APPX.openUpload({kind:'study', mode:u.dataset.mode, subject:s, lecture:l, again:!!l.s, stage:u.dataset.stage}); return; }
