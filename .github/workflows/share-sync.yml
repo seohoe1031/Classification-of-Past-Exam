@@ -1,0 +1,68 @@
+# 친구 공유용 기출 풀이(knu1/share/…)에 필요한 부분만 knu1 저장소로 복사한다.
+# 공유 페이지는 이 복사본만 읽으므로, 이 저장소를 비공개로 돌려도 친구 링크는 그대로 열린다.
+# 무엇을 복사할지는 _자동관리/tools/build_share.py 의 SHARES.
+# knu1 에 올리려면 저장소 비밀값 KNU1_TOKEN(knu1 Contents 쓰기 권한 토큰)이 필요하다. 없으면 건너뛴다.
+name: 공유용 기출 풀이 복사
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '_자동관리/quiz/**'
+      - '_자동관리/tools/build_share.py'
+      - '.github/workflows/share-sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: share-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: 토큰 확인
+        id: tok
+        env:
+          T: ${{ secrets.KNU1_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then
+            echo "::warning::KNU1_TOKEN 비밀값이 없어 knu1 에 복사하지 않았습니다."
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.tok.outputs.ok == '1'
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            _자동관리/quiz
+            _자동관리/tools/build_share.py
+          sparse-checkout-cone-mode: false
+          path: src
+
+      - uses: actions/checkout@v5
+        if: steps.tok.outputs.ok == '1'
+        with:
+          repository: seohoe1031/knu1
+          token: ${{ secrets.KNU1_TOKEN }}
+          fetch-depth: 1
+          path: knu1
+
+      - name: 복사하고 올리기
+        if: steps.tok.outputs.ok == '1'
+        run: |
+          python3 -I src/_자동관리/tools/build_share.py src knu1
+          cd knu1
+          git add -A share
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "공유용 기출 풀이 갱신 (원본 ${GITHUB_SHA::7})"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
