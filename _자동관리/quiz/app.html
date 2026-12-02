@@ -177,7 +177,7 @@ let ART_URL='https://claude.ai/artifact/P1oHmZSD7e6moejE21GL6z';
 const QF=window.APP_QUIZ||null;if(QF)ART_URL=QF.art||'';   /* 공유용: 정한 아티팩트만(없으면 AI 버튼·변형 탭 없음) */
 function qfilter(d){if(!QF||!(QF.exams||QF.lecs))return d;const X=QF.exams&&new Set(QF.exams),R=QF.lecs&&QF.lecs.split('-');
   const inR=l=>!R||(l>=R[0]&&l<=(R[1]||R[0]));   /* 수업 번호 범위(예: 01-31) — 그 수업 기출은 어느 시험에 나왔든 다 */
-  const items=d.items.filter(i=>i.k==='p'&&(!X||X.has(i.x||i.y))&&inR(i.l)),L=new Set(items.map(i=>i.l)),E=new Set(items.map(i=>i.x||i.y));
+  const items=d.items.filter(i=>(i.k!=='p'||!X||X.has(i.x||i.y))&&inR(i.l)),L=new Set(items.map(i=>i.l)),E=new Set(items.filter(i=>i.k==='p').map(i=>i.x||i.y));   /* 변형문제(k≠p)도 범위 안이면 */
   return Object.assign({},d,{exams:(d.exams||[]).filter(e=>E.has(e.x)),lectures:d.lectures.filter(l=>L.has(l.id)),items})} /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
 let LS='knu1.quiz';
 const IMGU={};
@@ -212,7 +212,7 @@ const done=id=>{const p=prog[id];return !!p&&(p.c===0||p.c===1)};
 function stat(list){let ok=0,bad=0;for(const it of list){if(done(it.id)){prog[it.id].c?ok++:bad++}}return{ok,bad,n:list.length}}
 
 function renderHome(){
-  if(QF&&!ART_URL){$('m-v').style.display='none';if(opt.mode==='v')opt.mode='p'}
+  const noV=QF&&!ART_URL;   /* 공유용(AI 없음): 변형 탭은 변형문제가 있는 수업만, 없으면 안내 */
   for(const m of['p','v','w'])$('m-'+m).setAttribute('aria-pressed',opt.mode===m);
   const yrs=$('years');
   yrs.innerHTML=opt.mode==='p'?['all',...YEARS()].map(y=>`<button class="chip" data-y="${y}" aria-pressed="${opt.year===y}">${y==='all'?'전체 연도':y}</button>`).join(''):'';
@@ -223,12 +223,12 @@ function renderHome(){
   const A=all(),s=stat(A),past=A.filter(i=>i.k==='p').length,vars=A.length-past,wrong=A.filter(i=>prog[i.id]&&prog[i.id].c===0).length;
   $('hero').innerHTML=`<div><b>${past}</b><span>기출</span></div><div><b>${vars}</b><span>변형${gen.length?` (AI ${gen.length})`:''}</span></div><div><b>${s.ok+s.bad}</b><span>푼 문제</span></div><div><b>${s.ok+s.bad?Math.round(s.ok/(s.ok+s.bad)*100):0}%</b><span>정답률</span></div><div><b>${wrong}</b><span>오답</span></div>`;
   const rows=bank.lectures.map(L=>{const list=pool(opt.mode,L.id);const t=stat(list);
-    if(opt.mode==='w'&&!list.length)return'';
+    if((opt.mode==='w'||(opt.mode==='v'&&noV))&&!list.length)return'';
     const w=t.n?t.ok/t.n*100:0,r=t.n?t.bad/t.n*100:0;
     const ct=opt.mode==='w'?`오답 ${t.n}`:`${t.ok+t.bad}/${t.n}`;
     return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${(SUBJ.dropped||[]).includes(L.id)?`<s title="올해(2026) 시간표에 없는 수업">${esc(L.t)}</s>`:esc(L.t)}</span> <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`}).join('');
   const aiBox=opt.mode==='v'&&window.APP&&SUBJ.ai&&ART_URL?`<div class="gen" style="margin-top:0"><h3>AI로 변형문제 만들기</h3><p class="note">내 Claude 계정으로 수업별 변형문제를 만들어 풀 수 있어요(claude.ai 로그인 필요, 만든 문제는 내 계정에만 저장).</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`:'';
-  $('lecs').innerHTML=aiBox+(rows||'<p class="empty">아직 틀린 문제가 없습니다.</p>');
+  $('lecs').innerHTML=aiBox+(rows||(opt.mode==='v'?'<p class="empty">아직 변형문제가 없어요.<br>추가되면 여기에 수업별로 생깁니다.</p>':'<p class="empty">아직 틀린 문제가 없습니다.</p>'));
 }
 
 function start(lec){
