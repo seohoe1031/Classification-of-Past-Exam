@@ -175,9 +175,10 @@ let SUBJ=null,SUBJS=[];
 let ART_URL='https://claude.ai/artifact/P1oHmZSD7e6moejE21GL6z';
 /* 공유용 앱(knu1 apps.js 의 qsubj·qexams): 한 과목, 고른 시험의 기출만 */
 const QF=window.APP_QUIZ||null;if(QF&&QF.art)ART_URL=QF.art;
-function qfilter(d){if(!QF||!QF.exams)return d;const X=new Set(QF.exams);
-  const items=d.items.filter(i=>i.k==='p'&&X.has(i.x||i.y)),L=new Set(items.map(i=>i.l));
-  return Object.assign({},d,{exams:(d.exams||[]).filter(e=>X.has(e.x)),lectures:d.lectures.filter(l=>L.has(l.id)),items})} /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
+function qfilter(d){if(!QF||!(QF.exams||QF.lecs))return d;const X=QF.exams&&new Set(QF.exams),R=QF.lecs&&QF.lecs.split('-');
+  const inR=l=>!R||(l>=R[0]&&l<=(R[1]||R[0]));   /* 수업 번호 범위(예: 01-31) — 그 수업 기출은 어느 시험에 나왔든 다 */
+  const items=d.items.filter(i=>i.k==='p'&&(!X||X.has(i.x||i.y))&&inR(i.l)),L=new Set(items.map(i=>i.l)),E=new Set(items.map(i=>i.x||i.y));
+  return Object.assign({},d,{exams:(d.exams||[]).filter(e=>E.has(e.x)),lectures:d.lectures.filter(l=>L.has(l.id)),items})} /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
 let LS='knu1.quiz';
 const IMGU={};
 function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(im=>{const f=im.dataset.src;im.removeAttribute('data-src');
