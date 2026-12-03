@@ -20,6 +20,7 @@ on:
       - '_자동관리/tools/study_names.py'
       - '_자동관리/tools/sem1_import.py'
       - '_자동관리/tools/quiz_practice.py'
+      - '_자동관리/tools/quiz_sync_lectures.py'
       - '.github/workflows/app-index.yml'
 
 permissions:
@@ -61,6 +62,8 @@ jobs:
           python3 _자동관리/tools/make_app_index.py
           # 1학기 자료 목록: 기출이 올리기 → 원본으로 옮겨졌거나 지워졌으면 맞춘다
           if [ -f 1학기/목록.json ]; then python3 _자동관리/tools/sem1_import.py sync; fi
+          # 기출 분류에서 수업을 바꾸면 기출 풀이 앱 문제 은행의 수업 번호도 맞춘다(index.json 의 sync_lectures 과목만)
+          python3 _자동관리/tools/quiz_sync_lectures.py
           # 수업 후 정리본의 3부 연습문제 → 기출 풀이 앱 변형 탭(「연습문제」 표시)
           python3 _자동관리/tools/quiz_practice.py
       - name: 바뀌었으면 저장
