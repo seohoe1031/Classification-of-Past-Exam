@@ -46,6 +46,15 @@ def tx_audio(d):
     return [f'{d}/전사본/{x[:-len(".음성.json")]}.srt' for x in ls(f'{d}/전사본') if x.endswith('.음성.json')]
 
 
+def n_practice(d):
+    """변형문제(3부 연습문제) 문항 수"""
+    p = f'{d}/3_연습문제.json'
+    if not os.path.exists(p):
+        return 0
+    x = json.load(open(p, encoding='utf-8'))
+    return len(x.get('questions', x) if isinstance(x, dict) else x)
+
+
 def note_years(d):
     """올라와 있는 필기본 연도 (필기본/필기본_<연도>.*)"""
     return sorted({m.group(1) for x in ls(f'{d}/필기본') for m in [re.match(r'필기본_(\d{4})', x)] if m}, reverse=True)
@@ -56,6 +65,7 @@ for f in sorted(glob.glob('_자동관리/과목정보/*.json')):
     subj = info['subject']
     SF = SJ.folder(subj)            # 문제지·해설지·학습자료·올리기의 과목 폴더 이름
     q_files, a_files, s_files = ls(f'문제지/{SF}'), ls(f'해설지/{SF}'), ls(f'학습자료/{SF}')
+    pq_files, pa_files = ls(f'문제지/{SF}/변형문제'), ls(f'해설지/{SF}/변형문제')   # 학습자료 3부 연습문제 (build_practice.py)
     exams, counts = [], {}
     for cf in sorted(glob.glob(f'_자동관리/분류/{subj}/*.json')):
         c = json.load(open(cf, encoding='utf8'))
@@ -91,6 +101,8 @@ for f in sorted(glob.glob('_자동관리/과목정보/*.json')):
         q = next((x for x in q_files if x.startswith(lid + '_') and x.endswith('.pdf')), None)
         a = next((x for x in a_files if x.startswith(lid + '_') and x.endswith('_정답해설.pdf')), None)
         s = next((x for x in s_files if x.startswith(lid + '_') and re.search(r'_학습자료(\(수업 [전후]\))?\.pdf$', x)), None)
+        pq = next((x for x in pq_files if x.startswith(lid + '_') and x.endswith('_변형문제.pdf')), None)
+        pa = next((x for x in pa_files if x.startswith(lid + '_') and x.endswith('_변형문제_정답해설.pdf')), None)
         one = next((x for x in s_files if x.startswith(lid + '_') and x.endswith('_한장정리.pdf')), None)
         sdir = next((x for x in s_files if x.startswith(lid + '_') and os.path.isdir(f'학습자료/{SF}/{x}')), None)
         lectures.append({
@@ -99,6 +111,9 @@ for f in sorted(glob.glob('_자동관리/과목정보/*.json')):
             'q': f'문제지/{SF}/{q}' if q else None,
             'a': f'해설지/{SF}/{a}' if a else None,
             's': f'학습자료/{SF}/{s}' if s else None,
+            'pq': f'문제지/{SF}/변형문제/{pq}' if pq else None,
+            'pa': f'해설지/{SF}/변형문제/{pa}' if pa else None,
+            'pn': n_practice(f'학습자료/{SF}/{sdir}') if sdir and (pq or pa) else 0,
             'one': f'학습자료/{SF}/{one}' if one else None,
             'dir': f'학습자료/{SF}/{sdir}' if sdir else None,
             'folder': f"학습자료/{SF}/{lid}_{BL.safe(BL.lname(L))}",

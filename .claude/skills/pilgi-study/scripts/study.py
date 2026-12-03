@@ -561,6 +561,11 @@ def cmd_build(a):
         # 마지막: 앱 「PDF 압축」과 같은 설정(Ghostscript /ebook, 1% 미만이면 원본 유지)으로 용량 줄이기
         import compress_pdf
         print('   ' + compress_pdf.report(out, compress_pdf.compress(out)))
+        # 3부 연습문제만 따로: 문제지/<과목>/변형문제/ (문제만) + 해설지/<과목>/변형문제/ (정답·해설) — 앱 「문제지 → 변형문제」
+        if practice:
+            import subprocess
+            r = subprocess.run([sys.executable, os.path.join(ROOT, '_자동관리/tools/build_practice.py'), a.subject, L['id']])
+            ok &= r.returncode == 0
     if pending:
         print(f'[CHECK] 정답·해설을 아직 안 넣은 기출 {len(pending)}문항 — 나중에 채워 다시 build')
     if missing:
