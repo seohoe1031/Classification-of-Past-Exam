@@ -19,6 +19,7 @@ on:
       - '_자동관리/tools/make_app_index.py'
       - '_자동관리/tools/study_names.py'
       - '_자동관리/tools/sem1_import.py'
+      - '_자동관리/tools/quiz_practice.py'
       - '.github/workflows/app-index.yml'
 
 permissions:
@@ -60,6 +61,8 @@ jobs:
           python3 _자동관리/tools/make_app_index.py
           # 1학기 자료 목록: 기출이 올리기 → 원본으로 옮겨졌거나 지워졌으면 맞춘다
           if [ -f 1학기/목록.json ]; then python3 _자동관리/tools/sem1_import.py sync; fi
+          # 수업 후 정리본의 3부 연습문제 → 기출 풀이 앱 변형 탭(「연습문제」 표시)
+          python3 _자동관리/tools/quiz_practice.py
       - name: 바뀌었으면 저장
         if: steps.gate.outputs.go == '1'
         run: |
@@ -73,6 +76,7 @@ jobs:
           sys.exit(0 if a==b else 1)"; then git checkout -- _자동관리/app/gichul_index.json; fi
           git add _자동관리/app/gichul_index.json
           git add -A 학습자료
+          git add -A _자동관리/quiz
           if [ -f 1학기/목록.json ]; then git add 1학기/목록.json; fi
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           git commit -q -m "앱 현황 갱신"
