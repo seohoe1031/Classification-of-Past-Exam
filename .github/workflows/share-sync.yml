@@ -5,6 +5,10 @@
 name: 공유용 기출 풀이 복사
 
 on:
+  # 앱 현황 갱신이 연습문제를 풀이 앱에 넣고 올린 뒤에도 (워크플로가 올린 푸시는 push 로 깨우지 않음)
+  workflow_run:
+    workflows: ["앱 현황 갱신"]
+    types: [completed]
   push:
     branches: [main]
     paths:

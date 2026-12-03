@@ -282,7 +282,7 @@ function renderQ(){
   if(!n){m.innerHTML=keyBox+`<p class="empty">${opt.onlyNew?'안 푼 문제가 없습니다.':'문제가 없습니다.'}</p>`+genBox;bindGen();return}
   const it=byId(queue[qi]);if(!it){m.innerHTML='<p class="empty">문제를 찾을 수 없습니다.</p>';return}
   const tag=it.k==='p'?`<span class="k">${esc(exLabel(it))} 기출 ${it.n}번</span><span>출제 ${esc(it.au)}</span><span>${esc(LEC[it.l].t)}</span>`
-    :`<span class="k">${it.k==='g'?'AI 문제'+(it.gs?' · '+esc(it.gs):''):'변형'}</span>${it.fl?'<span style="color:var(--sa);font-weight:700">정답 의심</span>':''}<span>${esc(LEC[it.l].t)}</span>${it.src?`<span>원본 ${esc(it.src.replace('-','년 ').replace(/^(\d\d)/,'20$1'))}번</span>`:''}`;
+    :`<span class="k">${it.k==='g'?'AI 문제'+(it.gs?' · '+esc(it.gs):''):it.px?'연습문제':'변형'}</span>${it.px&&it.pt?`<span>${esc(it.pt)}</span>`:''}${it.fl?'<span style="color:var(--sa);font-weight:700">정답 의심</span>':''}<span>${esc(LEC[it.l].t)}</span>${it.src?`<span>원본 ${esc(it.src.replace('-','년 ').replace(/^(\d\d)/,'20$1'))}번</span>`:''}`;
   const imgs=(it.img||[]).map(f=>`<img data-src="${esc(f)}" alt="문제 ${esc(it.n)} 자료">`).join('');
   const multi=it.a&&it.a.length>1;
   let body;
@@ -490,7 +490,7 @@ async function openSubj(s,lec){
   const body=[$('m-p').parentElement,$('examBox'),$('years'),$('t-shuf').parentElement,$('sync')];
   if(!ready(s)){body.forEach(e=>e.hidden=true);$('lecs').innerHTML=`<p class="empty">${esc(s.name)}은(는) 아직 풀이 문제가 없어요.<br>준비되면 여기에 생깁니다. 위 과목 탭에서 다른 과목을 고를 수 있어요.</p>`;$('hero').innerHTML='';return}
   body.forEach(e=>e.hidden=false);$('lecs').innerHTML='<p class="empty">문제를 불러오는 중…</p>';
-  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=qfilter(d);bank.lectures.forEach(L=>LEC[L.id]=L);renderHome();if(lec)openLec(lec)}
+  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=qfilter(d);bank.lectures.forEach(L=>LEC[L.id]=L);if(opt.mode==='p'&&!bank.items.some(i=>i.k==='p'))opt.mode='v';renderHome();if(lec)openLec(lec)}
   catch(e){$('lecs').innerHTML='<p class="empty">문제 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'}
   sync(s);
 }
