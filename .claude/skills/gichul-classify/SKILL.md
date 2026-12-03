@@ -138,8 +138,8 @@ if the repo is public). The user can also run it by hand: Actions → "문제지
 Run workflow. So small fixes (an explanation, an answer, a lecture move in the JSON) can be made
 on GitHub's web editor without a Claude session. The runner pins the same package versions as
 `_자동관리/tools/setup.sh` installs; if you upgrade a package locally, update the pins there too.
-One commit per exam is fine; push to `main` when allowed, otherwise push the branch, open a PR,
-and tell the user to press the green Merge button. Never commit `work/` or fonts outside `_자동관리/fonts/`.
+One commit per exam is fine. When done, always merge into `main` and push without asking
+(no PR — user request 2026-12-03; steps in CLAUDE.md 「저장 → 항상 main 까지 합친다」). Never commit `work/` or fonts outside `_자동관리/fonts/`.
 
 ## 5. Report (short, per exam, in Korean)
 - 문항 수, 자동 분류 N / 내용으로 정한 것 M (각각 번호 → 수업, 근거 한 줄) / 기타(99)
