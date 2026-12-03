@@ -181,7 +181,7 @@ python3 $S build <과목> <수업>
 ## 6. 저장·전달
 ```bash
 python3 _자동관리/tools/check_private.py && git add 학습자료/<과목> _자동관리/해설 && git commit -m "<과목>: <id> <수업명> 학습자료"
-git push        # main 에 못 올리면 브랜치를 올리고 PR — 사용자에게 초록 Merge 버튼 안내
+git push        # 그다음 묻지 않고 main 에 합쳐 push (PR 없음) — CLAUDE.md 「저장 → 항상 main 까지 합친다」
 ```
 `work/` 는 커밋하지 않는다. PDF는 SendUserFile 로 바로 보낸다(사용자는 대화에서 받아 본다).
 
