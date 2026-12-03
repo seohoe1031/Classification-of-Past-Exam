@@ -27,7 +27,7 @@
 
 ## 저장 → 항상 main 까지 합친다 (사용자 요청, 2026-12-03)
 모든 작업(기출 정리·학습자료·전사본·과목정보·워크플로·도구 수정 등)은 끝나면 **묻지 않고 main 에 합쳐 push** 한다. PR 은 만들지 않는다.
-순서: `check_private.py` `[OK]` → 작업 브랜치에 커밋·push → `git fetch origin main && git checkout main && git merge --ff-only origin/main && git merge --no-edit <작업 브랜치> && git push origin main` → 작업 브랜치로 돌아간다.
+순서: `check_private.py` `[OK]` → 작업 브랜치에서 커밋 → `git pull --rebase origin main` → `git push origin HEAD:main` → 작업 브랜치도 push(`git push -u origin <작업 브랜치>`, 거절되면 생략 가능).
 충돌이 나면 멈추고 사용자에게 알린다. main push 권한이 없으면(남의 세션) 브랜치만 올리고 저장소 주인에게 Write 권한을 받아야 한다고 알린다.
 
 ## 절대 규칙
