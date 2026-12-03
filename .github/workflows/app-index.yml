@@ -4,7 +4,7 @@ name: 앱 현황 갱신
 on:
   # Claude·자동 분류가 끝나면 이어서 (워크플로가 올린 푸시는 다른 워크플로를 깨우지 않으므로)
   workflow_run:
-    workflows: ["기출 자동 정리", "Claude (@claude)", "전사본 자동 분류"]
+    workflows: ["기출 자동 정리", "Claude (@claude)", "전사본 자동 분류", "변형문제 PDF 만들기"]
     types: [completed]
   workflow_dispatch:
   push:

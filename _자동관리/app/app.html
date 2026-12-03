@@ -556,6 +556,16 @@ tr.g-flash > *{background:var(--amber-bg) !important; transition:background .4s}
 .tt-doc.tt-study{border-color:var(--teal); background:var(--teal-bg); color:var(--teal)}
 .tt-doc.tt-mine{border-color:var(--amber); background:var(--amber-bg)}
 .tt-lec{flex-basis:100%; font-size:12px; color:var(--muted); font-weight:600}
+.tt-doc.tt-pick{font:inherit; font-size:13px; font-weight:600; cursor:pointer; gap:4px}
+.pk-car{font-size:10px; color:var(--muted); margin-left:2px}
+.g-pick{font-family:inherit; cursor:pointer; gap:4px}
+.pk-menu{position:absolute; z-index:1000; min-width:220px; max-width:calc(100vw - 16px); background:var(--sheet); color:var(--ink); border:1px solid var(--rule); border-radius:12px; box-shadow:0 8px 28px rgba(20,30,45,.16); padding:6px}
+.pk-menu .pk-h{margin:4px 10px 6px; font-size:12px; font-weight:600; color:var(--muted)}
+.pk-menu a,.pk-menu .pk-off{display:flex; flex-direction:column; gap:1px; padding:9px 10px; border-radius:8px; text-decoration:none; color:var(--ink); min-height:44px; justify-content:center}
+.pk-menu a:hover,.pk-menu a:focus-visible{background:var(--soft); outline:none}
+.pk-menu b{font-size:14.5px; font-weight:700}
+.pk-menu span{font-size:12.5px; color:var(--muted)}
+.pk-menu .pk-off{opacity:.5; cursor:default}
 .tt-doc.tt-up{border-style:dashed; color:var(--muted); background:transparent; font:inherit; font-size:13px; font-weight:600; cursor:pointer}
 th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
 .rvw .s2-jump .rl-chip{display:inline-flex; align-items:center; gap:5px; text-decoration:none; font-weight:500; font-size:13.5px; min-height:32px; padding:4px 11px}
@@ -3782,8 +3792,8 @@ window.S3=(function(){
     const max=Math.max(1,...s.lectures.map(x=>x.total));
     const w=l.total?Math.max(3,Math.round(l.total/max*72)):0;
     const links=[
-      l.q&&a(blob(l.q),'문제지',0,l.q),
-      l.a&&a(blob(l.a),'정답·해설',0,l.a),
+      pickBtn('q',l,'g-link g-pick'),
+      pickBtn('a',l,'g-link g-pick'),
       l.s&&a(blob(l.s),studyLabel(l),'g-link g-study',l.s),
       l.one&&a(blob(l.one),'한장정리',0,l.one),
       ...(l.mine||[]).map(p=>a(blob(p),'<span class="g-tag">내 자료</span>'+h(mineLabel(p)),'g-link g-mine',p)),
@@ -3974,6 +3984,42 @@ window.S3=(function(){
     const sub=panel.querySelector('.s1-head .subtitle'); if(sub) sub.textContent='수업별로 정리한 기출 문제지, 정답·해설, 필기본으로 만든 학습자료를 모았습니다. 누르면 앱 안에서 바로 열리고, 저장·공유로 내려받을 수 있습니다.'+(GUEST?' 학습자료 만들기는 회원이 로그인하면 쓸 수 있습니다.':' 「내 Claude로 만들기」는 필기본을 올린 뒤 내 Claude Code를 열고, 「바로 만들기」(관리자)는 GitHub에서 자동으로 만듭니다.');
     const rq=document.getElementById('g-reqs'); if(rq&&window.APPX&&!GUEST){ rq.hidden=false; APPX.renderRequests(rq); }
   }
+  /* 「문제지」「정답·해설」 → 기출 / 변형문제(학습자료 3부 연습문제) 고르기 */
+  function pickBtn(kind,l,cls){
+    const g=kind==='q'?l.q:l.a, v=kind==='q'?l.pq:l.pa;
+    if(!g&&!v) return '';
+    const t=kind==='q'?'문제지':'정답·해설';
+    return `<button type="button" class="${cls}" data-pick="${kind}" data-g="${h(g||'')}" data-v="${h(v||'')}" data-gn="${l.total||0}" data-vn="${l.pn||0}" data-name="${h(l.name)}" aria-haspopup="menu" aria-expanded="false">${t}<span class="pk-car" aria-hidden="true">▾</span></button>`;
+  }
+  const PK=document.createElement('div'); PK.className='pk-menu'; PK.setAttribute('role','menu'); PK.hidden=true; document.body.appendChild(PK);
+  let pkFrom=null;
+  function pkClose(){ if(PK.hidden) return; PK.hidden=true; if(pkFrom){ pkFrom.setAttribute('aria-expanded','false'); pkFrom=null; } }
+  function pkOpen(b){
+    if(pkFrom===b){ pkClose(); return; }
+    pkClose(); pkFrom=b; b.setAttribute('aria-expanded','true');
+    const ans=b.dataset.pick==='a', nm=b.dataset.name;
+    const row=(path,title,sub,n)=>path
+      ? `<a role="menuitem" href="${h(blob(path))}" target="_blank" rel="noopener" data-pk-path="${h(path)}" data-pk-label="${h(nm+' '+title+(ans?' 정답·해설':''))}"><b>${title}</b><span>${sub}${n?` · ${n}문항`:''}</span></a>`
+      : `<span class="pk-off" role="menuitem" aria-disabled="true"><b>${title}</b><span>아직 없음</span></span>`;
+    PK.innerHTML=`<p class="pk-h">${ans?'정답·해설':'문제지'} 고르기</p>`+
+      row(b.dataset.g,'기출',ans?'기출 문제 + 정답·해설':'실제 시험에 나온 문제',+b.dataset.gn)+
+      row(b.dataset.v,'변형문제',ans?'연습문제 + 정답·해설':'학습자료 3부 연습문제',+b.dataset.vn);
+    PK.hidden=false;
+    const r=b.getBoundingClientRect(), w=PK.offsetWidth, vw=document.documentElement.clientWidth;
+    PK.style.left=Math.max(8,Math.min(r.left+window.scrollX, window.scrollX+vw-w-8))+'px';
+    PK.style.top=(r.bottom+window.scrollY+6)+'px';
+    const f=PK.querySelector('a'); if(f) f.focus({preventScroll:true});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-pick]');
+    if(b){ e.preventDefault(); e.stopPropagation(); pkOpen(b); return; }
+    const it=e.target.closest('.pk-menu a[data-pk-path]');
+    if(it){ pkClose(); if(APPM&&window.APPX){ e.preventDefault(); APPX.openPdf(it.dataset.pkPath, it.dataset.pkLabel); } return; }
+    if(!e.target.closest('.pk-menu')) pkClose();
+  },true);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!PK.hidden){ const b=pkFrom; pkClose(); if(b) b.focus(); } });
+  window.addEventListener('resize',pkClose);
+
   /* 시간표 수업 칸: 그 수업의 학습자료·문제지·정답해설·내 자료를 바로 열기·받기 */
   function sessDocs(cid,name){
     const ls=findLecs(cid,name); if(!ls.length) return '';
@@ -3983,15 +4029,14 @@ window.S3=(function(){
         l.s&&[studyLabel(l),l.s,'tt-doc tt-study'],
         l.one&&['한장정리',l.one,'tt-doc'],
         ...(l.mine||[]).map(p=>['내 자료 · '+mineLabel(p),p,'tt-doc tt-mine']),
-        l.q&&['문제지',l.q,'tt-doc'],
-        l.a&&['정답·해설',l.a,'tt-doc'],
       ].filter(Boolean);
+      const picks=pickBtn('q',l,'tt-doc tt-pick')+pickBtn('a',l,'tt-doc tt-pick');
       const s=SUBJ.find(x=>x.cid===l.cid);
       const up=APPM&&!GUEST&&s ? upBtn('study',OWNER()?'now':'mine',s,l,l.stage==='pre'?'올해 필기 올리기':l.s?'필기 다시 올리기':'필기 올리기','tt-doc tt-up') : '';
       const qu=s&&window.KNU1_QUIZ&&KNU1_QUIZ.has(s.subject,l.id) ? `<a class="tt-doc tt-quiz" href="${h(KNU1_QUIZ.url(s.subject,l.id))}">Quiz</a>` : '';   // 기출 풀이 앱의 그 수업으로
       const bulk=up ? `<button type="button" class="tt-doc tt-up tt-bulk" data-bulk="${OWNER()?'now':'mine'}" data-subj="${h(s.subject)}" data-lid="${h(l.id)}">여러 개 올리기</button>` : '';
-      if(!items.length && !up && !qu) return '';
-      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${qu}${up}${bulk}</div>`;
+      if(!items.length && !picks && !up && !qu) return '';
+      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${picks}${qu}${up}${bulk}</div>`;
     }).join('');
     return html;
   }
