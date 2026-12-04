@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """분류 결과로 수업별 문제지 PDF 만들기.
 
-usage: python3 _자동관리/tools/build_lectures.py <과목> [--only 09 11] [--allow-missing] [--readme-only]
+usage: python3 _자동관리/tools/build_lectures.py <과목> [--only 09 11] [--allow-missing] [--readme-only] [--no-exams]
        (--readme-only: PDF는 건드리지 않고 README 목차·분류 결과만 다시 씀)
+       (--no-exams: 시험별/ PDF는 만들지 않음)
 
 입력: _자동관리/분류/<과목>/*.json, _자동관리/과목정보/<과목>.json,
       work/<시험id>/ (없으면 원본 PDF에서 extract 를 다시 돌리고 작업기록의 fixes.json 을 씌움)
 출력: 문제지/<과목>/<수업id>_<수업명>.pdf   수업마다 한 파일, 최신 연도부터
       문제지/<과목>/00_전체_수업순.pdf        모든 수업을 한 파일로 (수업마다 새 페이지)
+      문제지/<과목>/시험별/<시험명>_문제.pdf  시험 통째 (원래 문항 번호, 문제만)
       문제지/<과목>/README.md                수업 × 연도 문항 수 표 + 수업별 분류 결과
                                              (어느 시험 몇 번이 그 수업인지; GitHub 폴더 화면에 보임)
 
@@ -188,7 +190,7 @@ def write_readme(subj, inf, L, groups, order, n_exams, total, outdir):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('subject'); ap.add_argument('--only', nargs='*'); ap.add_argument('--allow-missing', action='store_true')
-    ap.add_argument('--readme-only', action='store_true')
+    ap.add_argument('--readme-only', action='store_true'); ap.add_argument('--no-exams', action='store_true')
     a = ap.parse_args()
     a.subject = SJ.key(a.subject)
     inf = json.load(open(os.path.join(ROOT, '_자동관리/과목정보', f'{a.subject}.json'), encoding='utf-8'))
@@ -197,10 +199,10 @@ def main():
     if not files:
         sys.exit(f'_자동관리/분류/{a.subject}/ 에 분류된 시험이 없습니다.')
 
-    groups, missing, total = {}, [], 0
+    groups, missing, total, exams = {}, [], 0, []
     for f in files:
         d = json.load(open(f, encoding='utf-8'))
-        ex = d['exam']
+        ex = d['exam']; exams.append(ex)
         if a.readme_only:
             parsed = {n: {'n': int(n)} for n in d['questions']}
         else:
@@ -264,6 +266,25 @@ def main():
             b = os.path.basename(f)
             if b != all_name(inf) and b not in made:
                 os.remove(f); print(f'  옛 파일 삭제: {b}')
+
+    # 시험별: 시험 하나를 통째로 (원래 문항 번호, 문제만) — 해설지/<과목>/시험별/ 과 짝
+    if not a.only and not a.no_exams:
+        exdir = os.path.join(outdir, '시험별')
+        os.makedirs(exdir, exist_ok=True)
+        for ex in exams:
+            B.load(ex['_work'])
+            title = ex.get('title') or B.META.get('title') or ex['id']
+            date = ex.get('date') or B.META.get('date') or ''
+            sub = f'시험일 : {date} · 총 {len(B.P)}문항 · 문제만 수록 (정답 표시 없음)'
+            body = (f'<h1>{html.escape(title)}</h1><div class="sub">{html.escape(sub)}</div>'
+                    + '\n'.join(B.build_q(q) for q in B.P))
+            work = os.path.join(ROOT, 'work', '_lectures', a.subject, 'exam_' + ex['id'])
+            os.makedirs(work, exist_ok=True)
+            doc = page_doc(body)
+            out = os.path.join(exdir, f"{title.replace(' ', '_')}_문제.pdf")
+            print(f'\n== 시험별/{os.path.basename(out)}  ({len(B.P)}문항)')
+            tot = B.render_pdf(doc, work, out, title)
+            all_ok &= bool(B.verify(doc, work, out, tot, [q['n'] for q in B.P], report_fixes=False))
 
     write_readme(a.subject, inf, L, groups, order, len(files), total, outdir)
 
