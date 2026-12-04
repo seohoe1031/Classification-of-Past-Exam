@@ -108,6 +108,8 @@ header.top .today{margin:0; font-size:15px; color:var(--muted); font-variant-num
 .tt-search:focus{border-color:var(--theory)}
 .btn-today{flex:none; font:inherit; font-size:14px; font-weight:600; border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:0 18px; min-height:46px; border-radius:999px; cursor:pointer}
 .btn-today:active{opacity:.85}
+.btn-notes{flex:none; font:inherit; font-size:14px; font-weight:600; border:1px solid var(--rule); background:var(--sheet); color:var(--ink); padding:0 14px; min-height:46px; border-radius:999px; cursor:pointer; white-space:nowrap}
+.btn-notes:active{opacity:.85}
 .tt-body{display:flex; flex-direction:column; gap:14px; margin-top:16px}
 .weekpanel{display:flex; flex-direction:column; gap:6px; min-width:0}
 .week-label{font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.05em; padding-left:2px}
@@ -620,6 +622,7 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
     <div class="tt-tools">
       <label class="visually-hidden" for="tt-search">과목, 교수님, 필야, 날짜 검색</label>
       <input id="tt-search" class="tt-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="과목·교수님·필야·날짜 검색 (예: 심잡음, 정지웅, 10/5)">
+      <button class="btn-notes" id="notesBtn" type="button" hidden aria-haspopup="dialog">정리본 받기</button>
       <button class="btn-today" id="todayBtn" type="button">오늘</button>
     </div>
     <div class="tt-body" id="appBody">
@@ -4077,6 +4080,203 @@ window.S3=(function(){
 })();
 
 if(window.S2) S2.sync();
+
+/* ================= 수업 후 정리본 골라 받기 (시간표 「정리본 받기」) =================
+   과목을 고르고 수업을 체크 → 하나면 PDF 그대로, 여럿이면 브라우저에서 ZIP 하나로 묶어 저장.
+   목록은 gichul_index.json 의 학습자료(수업 후판, l.s·l.stage!=='pre')와 한장정리(l.one). 파일은 앱이면 APP.raw, 아니면 공개 저장소에서 바로 받는다. */
+window.S4=(function(){
+  if(!window.S3) return null;
+  const btn=document.getElementById('notesBtn');
+  const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const REPO=GICHUL.repo, enc=p=>p.split('/').map(encodeURIComponent).join('/');
+  const isPost=l=>l.s&&l.stage!=='pre';
+  const SUBJ=S3.subjects.filter(s=>(s.sem||2)===2&&s.lectures.some(l=>isPost(l)||l.one));
+  if(!btn) return null;
+  if(!SUBJ.length){ btn.hidden=true; return null; }
+  btn.hidden=false;
+  const KEY='knu1-notes-pick';
+  const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
+  const save=v=>{ try{ localStorage.setItem(KEY,JSON.stringify(v)); }catch(e){} };
+
+  const css=`
+  .nd-dlg{border:0; padding:0; background:var(--sheet); color:var(--ink); width:min(640px,100vw); max-width:100vw; max-height:100dvh; height:100dvh; margin:0 auto; box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .nd-dlg[open]{display:flex; flex-direction:column}
+  .nd-dlg::backdrop{background:rgba(15,20,28,.55)}
+  @media (min-width:700px){ .nd-dlg{height:auto; max-height:calc(100dvh - 48px); margin:auto; border-radius:16px} }
+  .nd-head{display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px; border-bottom:1px solid var(--rule)}
+  .nd-head h2{flex:1; margin:0; font-size:19px; font-weight:700; letter-spacing:-.02em}
+  .nd-x{font:inherit; font-size:18px; border:0; background:none; color:var(--muted); min-width:44px; min-height:44px; cursor:pointer}
+  .nd-subj{display:flex; gap:6px; flex-wrap:wrap; padding:12px 16px 4px}
+  .nd-subj button{font:inherit; font-size:14px; font-weight:600; border:1px solid var(--rule); background:var(--sheet); color:var(--ink); border-radius:999px; padding:6px 14px; min-height:38px; cursor:pointer}
+  .nd-subj button[aria-pressed=true]{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+  .nd-subj small{font-weight:500; opacity:.7; margin-left:4px}
+  .nd-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 16px; border-bottom:1px solid var(--soft,var(--rule))}
+  .nd-bar button{font:inherit; font-size:13px; font-weight:600; border:1px solid var(--rule); background:none; color:var(--ink); border-radius:8px; padding:4px 10px; min-height:34px; cursor:pointer}
+  .nd-bar label{display:inline-flex; gap:6px; align-items:center; font-size:13px; color:var(--muted); margin-left:auto; cursor:pointer}
+  .nd-list{overflow:auto; flex:1; padding:4px 8px; -webkit-overflow-scrolling:touch}
+  .nd-row{display:flex; gap:10px; align-items:center; padding:9px 8px; border-radius:10px; cursor:pointer; line-height:1.4}
+  .nd-row:hover{background:var(--soft,transparent)}
+  .nd-row input{width:20px; height:20px; flex:none; accent-color:var(--theory); margin:0}
+  .nd-row .id{flex:none; min-width:2.2em; font-variant-numeric:tabular-nums; color:var(--muted); font-weight:700; font-size:14px}
+  .nd-row .nm{flex:1; min-width:0; font-size:15px; word-break:keep-all}
+  .nd-row .tg{flex:none; font-size:11px; font-weight:700; border-radius:999px; padding:1px 8px; background:var(--teal-bg,var(--soft)); color:var(--teal,var(--muted))}
+  .nd-row.off{cursor:default; opacity:.45}
+  .nd-row .op{flex:none; font:inherit; font-size:12px; font-weight:600; color:var(--muted); background:none; border:1px solid var(--rule); border-radius:8px; padding:3px 8px; min-height:30px; cursor:pointer}
+  .nd-empty{padding:20px 8px; color:var(--muted); font-size:14px}
+  .nd-acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px); border-top:1px solid var(--rule)}
+  .nd-acts .st{flex:1; min-width:0; font-size:13px; color:var(--muted); line-height:1.5}
+  .nd-acts .st.err{color:var(--crimson)}
+  .nd-go,.nd-save{font:inherit; font-size:15px; font-weight:700; border-radius:10px; padding:10px 16px; min-height:44px; cursor:pointer; border:1px solid var(--theory); background:var(--theory); color:#fff; text-decoration:none; display:inline-flex; align-items:center}
+  .nd-save.sub{background:var(--sheet); color:var(--ink); border-color:var(--rule)}
+  .nd-go:disabled{opacity:.5; cursor:default}
+  .nd-prog{height:4px; background:var(--soft,var(--rule)); border-radius:2px; overflow:hidden; margin-top:6px}
+  .nd-prog i{display:block; height:100%; width:0; background:var(--theory); transition:width .2s}`;
+  const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+
+  /* ── ZIP (저장 방식, 압축 없음 — PDF 는 이미 압축돼 있어서 거의 차이 없음). 파일 이름은 UTF-8 ── */
+  const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+  const crc32=u=>{ let c=0xFFFFFFFF; for(let i=0;i<u.length;i++) c=CRC[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  function zip(files){        // files: [{name, data:Uint8Array}]
+    const te=new TextEncoder(), d=new Date();
+    const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+    const parts=[], cent=[]; let off=0;
+    for(const f of files){
+      const nm=te.encode(f.name), crc=crc32(f.data), sz=f.data.length;
+      const lh=new DataView(new ArrayBuffer(30));
+      lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+      lh.setUint16(10,time,true); lh.setUint16(12,date,true); lh.setUint32(14,crc,true); lh.setUint32(18,sz,true); lh.setUint32(22,sz,true);
+      lh.setUint16(26,nm.length,true); lh.setUint16(28,0,true);
+      parts.push(lh,nm,f.data);
+      const ch=new DataView(new ArrayBuffer(46));
+      ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+      ch.setUint16(12,time,true); ch.setUint16(14,date,true); ch.setUint32(16,crc,true); ch.setUint32(20,sz,true); ch.setUint32(24,sz,true);
+      ch.setUint16(28,nm.length,true); ch.setUint32(42,off,true);
+      cent.push(ch,nm);
+      off+=30+nm.length+sz;
+    }
+    const csz=cent.reduce((a,p)=>a+p.byteLength,0);
+    const end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+    end.setUint32(12,csz,true); end.setUint32(16,off,true);
+    return new Blob([...parts,...cent,end],{type:'application/zip'});
+  }
+  async function get(path){
+    if(window.APP&&APP.raw) return APP.raw(path,'blob');
+    const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/${enc(path)}`);
+    if(!r.ok) throw new Error('GitHub '+r.status);
+    return r.blob();
+  }
+
+  let dlg=null, cur=null, busy=false, url=null;
+  const pick=load();
+  function build(){
+    dlg=document.createElement('dialog'); dlg.className='nd-dlg'; dlg.setAttribute('aria-label','수업 후 정리본 받기');
+    dlg.innerHTML=`<div class="nd-head"><h2>수업 후 정리본 받기</h2><button type="button" class="nd-x" aria-label="닫기">✕</button></div>
+      <div class="nd-subj" role="group" aria-label="과목"></div>
+      <div class="nd-bar"><button type="button" data-all="1">전체 선택</button><button type="button" data-all="0">선택 해제</button>
+        <label class="nd-one" hidden><input type="checkbox" id="nd-one">한장정리도 함께</label></div>
+      <div class="nd-list" role="group" aria-label="수업"></div>
+      <div class="nd-acts"><div class="st" aria-live="polite"></div><button type="button" class="nd-go" disabled>받기</button></div>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click',e=>{
+      if(e.target===dlg||e.target.closest('.nd-x')){ close(); return; }
+      const sb=e.target.closest('.nd-subj button'); if(sb){ if(!busy) setSubj(sb.dataset.cid); return; }
+      const al=e.target.closest('[data-all]'); if(al){ if(busy) return; dlg.querySelectorAll('.nd-list input:not(:disabled)').forEach(i=>i.checked=al.dataset.all==='1'); sync(); return; }
+      const op=e.target.closest('button.op[data-path]'); if(op){ e.preventDefault(); if(window.APPX) APPX.openPdf(op.dataset.path, op.dataset.label); else window.open(`https://github.com/${REPO}/blob/main/${enc(op.dataset.path)}`,'_blank','noopener'); return; }
+      if(e.target.closest('.nd-go')) run();
+    });
+    dlg.addEventListener('change',e=>{ if(e.target.id==='nd-one') render(); else sync(); });
+    dlg.addEventListener('cancel',e=>{ if(busy) e.preventDefault(); });
+    dlg.addEventListener('close',()=>{ if(url){ URL.revokeObjectURL(url); url=null; } document.body.style.overflow=''; });
+  }
+  function close(){ if(busy) return; dlg.close(); }
+  const subjOf=cid=>SUBJ.find(s=>s.cid===cid)||SUBJ[0];
+  function setSubj(cid){
+    cur=subjOf(cid); pick.cid=cur.cid; save(pick);
+    dlg.querySelectorAll('.nd-subj button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cid===cur.cid)));
+    const hasOne=cur.lectures.some(l=>l.one);
+    dlg.querySelector('.nd-one').hidden=!hasOne;
+    render(true);
+  }
+  function files(l,withOne){
+    const f=[]; if(isPost(l)) f.push(l.s); if(withOne&&l.one) f.push(l.one); return f;
+  }
+  function render(fresh){
+    const withOne=dlg.querySelector('#nd-one').checked;
+    const prev=fresh?null:new Set([...dlg.querySelectorAll('.nd-list input:checked')].map(i=>i.value));
+    const L=cur.lectures.filter(l=>isPost(l)||(withOne&&l.one));
+    const none=cur.lectures.filter(l=>!isPost(l)).length;
+    dlg.querySelector('.nd-list').innerHTML=(L.length?L.map(l=>{
+      const fs=files(l,withOne), nm=l.show||l.name;
+      return `<label class="nd-row"><input type="checkbox" value="${h(l.id)}"${prev&&prev.has(l.id)?' checked':''}>
+        <span class="id">${h(l.id)}</span><span class="nm">${h(nm)}</span>${withOne&&l.one?'<span class="tg">한장</span>':''}
+        ${isPost(l)?`<button type="button" class="op" data-path="${h(l.s)}" data-label="${h(l.id+' '+nm)}">보기</button>`:''}</label>`;
+    }).join(''):'<p class="nd-empty">이 과목은 아직 수업 후 정리본이 없어요.</p>')+
+      (none&&L.length?`<p class="nd-empty">아직 정리본이 없는 수업 ${none}개는 목록에서 뺐어요.</p>`:'');
+    sync();
+  }
+  function chosen(){
+    const withOne=dlg.querySelector('#nd-one').checked;
+    const ids=new Set([...dlg.querySelectorAll('.nd-list input:checked')].map(i=>i.value));
+    return cur.lectures.filter(l=>ids.has(l.id)).flatMap(l=>files(l,withOne));
+  }
+  function sync(msg,err){
+    const f=chosen(), go=dlg.querySelector('.nd-go'), s=dlg.querySelector('.nd-acts .st');
+    go.disabled=busy||!f.length;
+    go.textContent=f.length>1?`${f.length}개 ZIP으로 받기`:'받기';
+    s.classList.toggle('err',!!err);
+    s.innerHTML=msg!=null?msg:(f.length?`${f.length}개 선택${f.length>1?' — ZIP 파일 하나로 묶어 받아요':''}`:'받을 수업을 고르세요');
+    dlg.querySelectorAll('.nd-save').forEach(x=>x.remove());
+  }
+  async function run(){
+    const f=chosen(); if(!f.length||busy) return;
+    busy=true; sync(`받는 중… 0/${f.length}<div class="nd-prog"><i></i></div>`);
+    const bar=()=>dlg.querySelector('.nd-prog i'), s=dlg.querySelector('.nd-acts .st');
+    try{
+      const out=new Array(f.length); let done=0, next=0;
+      const worker=async()=>{ while(next<f.length){ const i=next++; out[i]=await get(f[i]); done++;
+        s.firstChild.textContent=`받는 중… ${done}/${f.length}`; const b=bar(); if(b) b.style.width=(done/f.length*100)+'%'; } };
+      await Promise.all([worker(),worker(),worker()]);
+      let blob, name;
+      if(f.length===1){ blob=out[0]; name=f[0].split('/').pop(); }
+      else {
+        s.firstChild.textContent='ZIP으로 묶는 중…';
+        const used=new Set();
+        const items=await Promise.all(out.map(async(b,i)=>{ let nm=f[i].split('/').pop(); while(used.has(nm)) nm='_'+nm; used.add(nm); return {name:nm, data:new Uint8Array(await b.arrayBuffer())}; }));
+        blob=zip(items);
+        name=`${cur.name||cur.subject}_수업후정리본_${f.length}개.zip`;
+      }
+      if(url) URL.revokeObjectURL(url);
+      url=URL.createObjectURL(blob);
+      busy=false;
+      const mb=(blob.size/1048576).toFixed(1);
+      sync(`준비됐어요 · ${h(name)} (${mb}MB)`);
+      const acts=dlg.querySelector('.nd-acts'), go=dlg.querySelector('.nd-go');
+      const a=document.createElement('a'); a.className='nd-save'; a.href=url; a.download=name; a.textContent='저장';
+      acts.insertBefore(a,go);
+      const file=new File([blob],name,{type:blob.type||(f.length>1?'application/zip':'application/pdf')});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        const sh=document.createElement('button'); sh.type='button'; sh.className='nd-save sub'; sh.textContent='공유';
+        sh.onclick=()=>navigator.share({files:[file],title:name}).catch(()=>{});
+        acts.insertBefore(sh,go);
+      }
+      a.click();
+    }catch(e){
+      busy=false; sync('받지 못했어요: '+h(e.message||e)+' — 잠시 뒤 다시 눌러 주세요.',true);
+    }
+  }
+  function open(cid){
+    if(!dlg) build();
+    dlg.querySelector('.nd-subj').innerHTML=SUBJ.map(s=>{
+      const n=s.lectures.filter(isPost).length;
+      return `<button type="button" data-cid="${h(s.cid)}" aria-pressed="false">${h(s.tab||s.name||s.subject)}<small>${n}</small></button>`;
+    }).join('');
+    setSubj(cid||pick.cid);
+    dlg.showModal(); document.body.style.overflow='hidden';
+  }
+  btn.addEventListener('click',()=>open());
+  return {open};
+})();
 
 </script>
 
