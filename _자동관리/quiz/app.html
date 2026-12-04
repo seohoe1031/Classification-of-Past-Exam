@@ -92,6 +92,18 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 .opt.ok{border-color:var(--ok);background:var(--oks)}.opt.ok .n{color:var(--ok)}
 .opt.no{border-color:var(--sa);background:var(--sas)}.opt.no .n{color:var(--sa)}
 .opt:disabled{cursor:default;opacity:1}
+.opts.elim .opt{grid-template-columns:2em minmax(0,1fr) 2.4em}
+.opt .x{align-self:center;justify-self:end;display:inline-flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;border-radius:8px;color:var(--mut);font-weight:900;cursor:pointer}
+.opt .x:hover{background:var(--line)}
+.opt.cut .n,.opt.cut .t{opacity:.4}.opt.cut .t{text-decoration:line-through}
+.opt.cut .x{color:var(--sa)}
+.elrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0;font-size:14px;color:var(--mut)}
+.elrow label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:700;color:var(--ink)}
+.elrow input{width:18px;height:18px;accent-color:var(--vi);margin:0}
+.kbd{display:none;font-size:12.5px;color:var(--mut);margin:10px 0 0}
+@media(hover:hover) and (pointer:fine){.kbd{display:block}}
+.kbd kbd{font:inherit;font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+.ver{float:right;font-size:12px;opacity:.7;font-variant-numeric:tabular-nums;margin-top:2px}
 .verd{margin-top:14px;padding:14px;border-radius:12px;border-left:5px solid var(--ok);background:var(--oks)}
 .verd.bad{border-color:var(--sa);background:var(--sas)}
 .verd b{display:block;font-size:17px;margin-bottom:4px}
@@ -125,7 +137,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 <body>
 <div id="home">
   <header class="qtop"><div class="wrap">
-    <a class="home" id="homeLink" href="../../">← 본과 1학년</a>
+    <span class="ver" id="qver"></span><a class="home" id="homeLink" href="../../">← 본과 1학년</a>
     <h1>기출 풀이</h1>
     <p class="sub" id="qsub"></p>
     <div class="big" id="hero"></div>
@@ -177,6 +189,10 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+const VER='120414';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120414」 */
+$('qver').textContent='ver. '+VER;
+const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
+const cutSet=id=>CUT[id]||(CUT[id]=new Set());
 /* knu1 앱(2/quiz)에서 열릴 때: 파일은 저장소 _자동관리/quiz/ 에서 APP.raw 로 받는다. 그냥 열면(로컬 확인) 같은 폴더에서 */
 const QDIR='_자동관리/quiz/';
 const G=(p,as='text')=>(window.APP&&APP.raw)?APP.raw(QDIR+p,as):fetch(encodeURI(p)).then(r=>{if(!r.ok)throw new Error(r.status);return as==='blob'?r.blob():r.text()});
@@ -288,9 +304,12 @@ function renderQ(){
   const multi=it.a&&it.a.length>1;
   let body;
   if(it.sa){body=`<div class="opts"><button class="qb" id="reveal">정답 보기</button></div>`}
-  else body=`${multi?`<p class="note" style="margin:10px 0 0">정답 ${it.a.length}개를 고른 뒤 채점하세요.</p>`:''}<div class="opts">${it.o.map((o,i)=>`<button class="opt" data-i="${i+1}" aria-pressed="false"><span class="n">${NUM[i]||i+1}</span><span>${esc(o)}</span></button>`).join('')}</div>${multi?'<div class="row"><button class="qb" id="grade">채점</button></div>':''}`;
+  else{const cs=cutSet(it.id);
+    body=`<div class="elrow"><label><input type="checkbox" id="elimChk"${opt.elim?' checked':''}> 오답 소거</label><span>${opt.elim?'보기 오른쪽 ✕ 를 누르면 지워져요':'켜면 아닌 보기를 ✕ 로 지울 수 있어요'}</span></div>${multi?`<p class="note" style="margin:10px 0 0">정답 ${it.a.length}개를 고른 뒤 채점하세요.</p>`:''}<div class="opts${opt.elim?' elim':''}">${it.o.map((o,i)=>`<button class="opt${opt.elim&&cs.has(i+1)?' cut':''}" data-i="${i+1}" aria-pressed="false"><span class="n">${NUM[i]||i+1}</span><span class="t">${esc(o)}</span>${opt.elim?`<span class="x" data-x="${i+1}" role="button" aria-label="${i+1}번 보기 지우기" title="지우기 (Shift+${i+1})">✕</span>`:''}</button>`).join('')}</div>${multi?'<div class="row"><button class="qb" id="grade">채점</button></div>':''}`}
+  body+=`<p class="kbd"><kbd>1</kbd>~<kbd>${it.o?Math.min(it.o.length,9):5}</kbd> 답 고르기 · <kbd>Shift</kbd>+숫자 오답 소거 · <kbd>X</kbd> 소거 켜기/끄기 · <kbd>Enter</kbd>/<kbd>→</kbd> 다음 · <kbd>←</kbd> 이전 · <kbd>R</kbd> 다시 풀기 · <kbd>S</kbd> 스크랩 · <kbd>M</kbd> 메모 · <kbd>Esc</kbd> 목록</p>`;
   m.innerHTML=keyBox+skip+`<article class="qcard"><div class="tag">${tag}</div><div class="stem">${esc(it.q)}</div>${imgs?`<div class="imgs${(it.img||[]).length>1?' two':''}">${imgs}</div>`:''}${body}<div id="fb"></div>${markBox(it)}</article>`+genBox;
-  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(it,+b.dataset.i));
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=e=>{const x=e.target.closest('[data-x]');if(x){toggleCut(it,+x.dataset.x);return}choose(it,+b.dataset.i)});
+  if($('elimChk'))$('elimChk').onchange=e=>setElim(e.target.checked);
   if($('grade'))$('grade').onclick=()=>grade(it);
   if($('reveal'))$('reveal').onclick=()=>reveal(it);
   bindMark(it);
@@ -309,6 +328,9 @@ function bindMark(it){const st=$('star'),mb=$('memoBtn'),box=$('memoBox'),ta=$('
   ta.oninput=()=>{$('memoSt').textContent='저장 중…';clearTimeout(memoT);memoT=setTimeout(()=>{setMark(it.id,{m:ta.value});$('memoSt').textContent=ta.value.trim()?'저장됨':'메모를 지웠습니다'},600)};
   ta.onblur=()=>{if(memoT){clearTimeout(memoT);memoT=null;if(ta.value!==memoOf(it.id)){setMark(it.id,{m:ta.value});$('memoSt').textContent=ta.value.trim()?'저장됨':'메모를 지웠습니다'}}}}
 function flushMemo(){const ta=$('memo');if(ta&&memoT){ta.onblur()}}
+function setElim(on){opt.elim=!!on;saveLocal();const y=window.scrollY,pk=new Set(picked);renderQ();picked=pk;document.querySelectorAll('.opt').forEach(b=>{if(!b.disabled)b.setAttribute('aria-pressed',picked.has(+b.dataset.i))});window.scrollTo({top:y});toast(on?'오답 소거 켬':'오답 소거 끔')}
+function toggleCut(it,i){if(done(it.id))return;const cs=cutSet(it.id);cs.has(i)?cs.delete(i):cs.add(i);
+  const b=document.querySelector(`.opt[data-i="${i}"]`);if(b)b.classList.toggle('cut',cs.has(i))}
 function choose(it,i){
   if(done(it.id))return;
   if(it.a.length>1){picked.has(i)?picked.delete(i):picked.add(i);
@@ -331,7 +353,7 @@ function showDone(it){const p=prog[it.id];
   document.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;b.disabled=true;
     if(right.has(i))b.classList.add('ok');else if(sel.has(i))b.classList.add('no')});
   if($('grade'))$('grade').remove();feedback(it,p.c===1,0,true)}
-function retry(it){const p=prog[it.id];if(p){delete p.c;delete p.s;p.t=Date.now();persist()}renderQ()}
+function retry(it){delete CUT[it.id];const p=prog[it.id];if(p){delete p.c;delete p.s;p.t=Date.now();persist()}renderQ()}
 function feedback(it,ok,short,quiet){
   const ans=it.sa?it.sa:it.a.map(a=>`${NUM[a-1]} ${it.o[a-1]}`).join(', ');
   let src='';if(it.src){const s=byId(it.src);if(s)src=`<p class="src">원본 기출(${esc(s.y)} ${esc(s.n)}번): ${esc(s.q.slice(0,120))}${s.q.length>120?'…':''}</p>`}
@@ -470,11 +492,23 @@ $('qresetYes').onclick=()=>{const now=Date.now();for(const id of queue)if(prog[i
 $('lb').onclick=()=>$('lb').classList.remove('on');
 $('reset').onclick=()=>$('resetDlg').classList.add('on');$('resetNo').onclick=()=>$('resetDlg').classList.remove('on');
 $('resetYes').onclick=()=>{const now=Date.now();for(const k in prog)prog[k]={t:now};persist();$('resetDlg').classList.remove('on');renderHome();toast('기록을 지웠습니다')};
-document.addEventListener('keydown',e=>{if($('quiz').hidden||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.metaKey||e.ctrlKey)return;
+document.addEventListener('keydown',e=>{if($('quiz').hidden||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
   if($('lb').classList.contains('on')){if(e.key==='Escape')$('lb').classList.remove('on');return}
-  if(e.key==='ArrowRight'||e.key==='Enter'){const g=$('grade');if(e.key==='Enter'&&g){g.click();return}go(1)}
-  else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')back();
-  else if(/^[1-9]$/.test(e.key)){const b=document.querySelector(`.opt[data-i="${e.key}"]`);if(b&&!b.disabled)b.click()}});
+  const c=e.code||'',dg=/^(Digit|Numpad)([1-9])$/.exec(c),num=dg?+dg[2]:(/^[1-9]$/.test(e.key)?+e.key:0);
+  const it=queue.length?byId(queue[qi]):null,click=id=>{const b=$(id);if(b&&!b.disabled){b.click();return true}};
+  let hit=true;
+  if(num&&e.shiftKey){if(it&&it.o&&num<=it.o.length&&!done(it.id)){if(!opt.elim)setElim(true);toggleCut(it,num)}}
+  else if(num){const b=document.querySelector(`.opt[data-i="${num}"]`);if(b&&!b.disabled)b.click()}
+  else if(e.key==='Enter'){if(!click('grade')&&!click('reveal'))go(1)}
+  else if(e.key==='ArrowRight')go(1);
+  else if(e.key==='ArrowLeft')go(-1);
+  else if(e.key==='Escape')back();
+  else if(c==='KeyX'){if(it&&it.o)setElim(!opt.elim)}
+  else if(c==='KeyR')click('retry');
+  else if(c==='KeyS')click('star');
+  else if(c==='KeyM'){if(click('memoBtn')&&$('memo')&&!$('memoBox').hidden)e.preventDefault()}
+  else hit=false;
+  if(hit)e.preventDefault()});
 
 const ready=s=>!!(s&&s.lectures&&s.lectures.length);
 function pickSubj(){
