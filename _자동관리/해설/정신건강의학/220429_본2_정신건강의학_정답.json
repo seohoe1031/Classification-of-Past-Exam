@@ -59,7 +59,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "RDoC는 현재의 진단 범주(DSM·ICD)를 전혀 반영하지 않고 처음부터 신경생물학·행동 요소로 다시 짜려는 체계이므로 2번이 특징이 아니다.\n나머지(차원적 분류, 기초 행동신경과학 기반, domain/construct마다 여러 분석 단위 — gene·molecule·cell·circuit·physiology·behavior·self-report, 다섯 domain)는 모두 RDoC의 특징이다."
   },
   "7": {
    "answer": [
@@ -204,7 +204,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "원본에 지문이 없어 정확한 질문은 알 수 없다. 정답이 기질성(organic)인 것으로 보아 'ICD-10에서 아직 진단 범주 이름으로 쓰는 용어'를 물은 것으로 보인다 — ICD-10은 'Organic, including symptomatic, mental disorders'(F0) 범주를 쓰되 다른 모든 정신질환도 뇌의 병리를 가진다는 단서를 단다.\n정신증·신경증은 DSM-III 이후, 심인성·내인성은 DSM-II식 개념으로 현재 진단 범주 이름에 쓰지 않는다."
   },
   "23": {
    "answer": [
@@ -240,7 +240,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "DSM-5는 GAF 대신 WHO가 개발한 WHODAS 2.0(지난 30일, 6개 영역)으로 기능장애(disability)를 평가하므로 1번이 맞다.\n② organic/functional 구분은 DSM-IV부터 쓰지 않는다. ③ 심인성/내인성 우울증 구분은 DSM-II 개념이다. ④ DSM-5는 단축 구조다. ⑤ DSM은 미국정신의학회(APA)가 개발했다."
   },
   "27": {
    "answer": [
@@ -366,7 +366,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "차가 도로를 달린 이야기에서 갑자기 '매일 양치질을 한다'로 넘어간다. 앞뒤 생각 사이의 연결(연상)이 끊긴 채 전혀 다른 방향으로 빠지는 것 — 심한 사고이탈(tangentiality)로 연상 단절이 있는 탈선(derailment)이다. 조현병처럼 psychotic symptom이 있는 환자에게서 특징적이다.\n우원증은 돌아가더라도 결국 질문의 답에 도달하는 것, 보속증은 다른 자극에도 같은 말·행동을 되풀이하는 것, 음향연상은 비슷한 소리의 말을 엮는 것, 반향언어는 상대의 말을 그대로 따라 하는 것이다."
   },
   "41": {
    "answer": [
