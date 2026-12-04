@@ -1,0 +1,269 @@
+[
+ {
+  "stem": "정신장애 진단에 대한 설명으로 가장 옳은 것은?",
+  "choices": [
+   "뇌파와 뇌영상 검사에서 이상이 없으면 정신장애를 배제할 수 있다.",
+   "심리검사 결과가 진단기준을 충족하면 면담 없이 확진할 수 있다.",
+   "증상이 뚜렷하더라도 사회적·직업적 기능이 유지되면 정신장애로 진단하기 어렵다.",
+   "환자 본인의 주호소는 2차 이득과 무관하므로 그대로 신뢰한다.",
+   "보호자의 병력 청취는 진단보다 치료 계획 수립에만 쓰인다."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "사회적·직업적 기능의 어려움은 정신장애 진단의 필수 요소다. 증상이 있어도 학교·직장 생활을 멀쩡히 하면 장애로 진단하기 어렵다.\n① 뇌파·뇌영상은 부가적 검사일 뿐 확진·배제 수단이 아니다. ② 심리검사도 부가적 도구이고 진단은 임상의사 면담으로 한다. ④ 주호소는 2차 이득(군대, 병가 등)을 위해 과장·축소될 수 있다. ⑤ 주변 인물의 병력 청취와 객관적 검사 비교는 진단에 중요하다.",
+  "point": "1. 정신장애 진단의 특징"
+ },
+ {
+  "stem": "국내 정신건강의학과 진료에서 진단분류체계를 쓰는 방식으로 옳은 것은?",
+  "choices": [
+   "임상 진단은 DSM 기준으로 하고, EMR·보험 청구에는 ICD-10 기반의 KCD 코드를 쓴다.",
+   "진단과 보험 청구 모두 DSM-5-TR 코드만 사용한다.",
+   "ICD는 정신질환만 다루는 체계라 다른 과에서는 쓰지 않는다.",
+   "국내에서는 ICD-11을 그대로 보험 청구에 사용한다.",
+   "DSM은 WHO가, ICD는 미국정신의학회가 만들었다."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "국내에서는 DSM 진단기준으로 진단·차트 기술을 하고, EMR에는 보험 급여를 위해 ICD-10 기반 KCD(2026년부터 KCD-9) 코드를 넣는다.\n② 보험 청구는 ICD(KCD) 코드로 한다. ③ ICD는 모든 질병을 다루며 모든 과가 쓴다. ④ ICD-11(2018)이 발표됐지만 국내는 ICD-10 기반 KCD를 쓴다. ⑤ 만든 곳이 서로 바뀌었다(DSM=APA, ICD=WHO).",
+  "point": "2. ICD와 DSM"
+ },
+ {
+  "stem": "DSM의 변천에 대한 설명으로 옳은 것을 <보기>에서 모두 고르면?",
+  "box": [
+   "ㄱ. DSM-II는 내인성/외인성 우울증 개념을 도입하였다.",
+   "ㄴ. DSM-III에서 신경증(neurosis) 용어가 삭제되고 다축 평가가 도입되었다.",
+   "ㄷ. DSM-IV에서 기질성 정신장애 용어가 삭제되었다.",
+   "ㄹ. DSM-IV-TR에서 진단기준이 대폭 개정되었다."
+  ],
+  "choices": [
+   "ㄱ, ㄴ",
+   "ㄴ, ㄹ",
+   "ㄱ, ㄴ, ㄷ",
+   "ㄱ, ㄷ, ㄹ",
+   "ㄱ, ㄴ, ㄷ, ㄹ"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "DSM-II는 내인성/외인성 우울증을 나눴고(ㄱ), DSM-III는 neurosis를 삭제하고 다축 평가를 도입했으며(ㄴ), DSM-IV는 기질성(organic) 정신장애 용어를 삭제했다(ㄷ).\nㄹ. DSM-IV-TR(2000)은 진단기준 수정 없이 오류만 고친 판이다.",
+  "point": "3. DSM의 변천"
+ },
+ {
+  "stem": "DSM-IV의 다축평가체계에 따라 환자를 기술하였다. 각 축의 내용이 바르게 짝지어진 것은?",
+  "choices": [
+   "Axis I – histrionic personality disorder",
+   "Axis II – hypothyroidism",
+   "Axis III – recent divorce",
+   "Axis IV – major depressive disorder, moderate",
+   "Axis V – GAF 55"
+  ],
+  "answer": [
+   5
+  ],
+  "explanation": "Axis V는 전반적 기능 평가(GAF, 0–100점)다.\nAxis I은 임상적 장애(major depressive disorder), Axis II는 성격장애·정신지체(histrionic personality disorder), Axis III는 일반적 의학적 상태(hypothyroidism), Axis IV는 심리사회적·환경적 문제(recent divorce)다. 다축 체계는 DSM-5에서 없어졌지만 GAF는 진단서 발급 때 아직 기재한다.",
+  "point": "3. 참고 — 다축평가체계"
+ },
+ {
+  "stem": "정신장애 분류에서 쓰였던 용어에 대한 설명으로 옳지 않은 것은?",
+  "choices": [
+   "정신증(psychosis)은 현실판단력의 손상과 환각·망상을 특징으로 한다.",
+   "신경증(neurosis)은 정신증적 특성이 없고 불안이 특징인 만성적 장애를 가리켰다.",
+   "기질성 정신장애는 뇌졸중·뇌외상처럼 명백한 뇌 기능부전 원인이 확인되는 경우를 말했다.",
+   "조현병과 우울증도 생물학적 요인이 밝혀지면서 '기능성'이라는 이름은 맞지 않게 되었다.",
+   "ICD-10도 DSM-IV와 같이 organic이라는 진단 범주를 완전히 없앴다."
+  ],
+  "answer": [
+   5
+  ],
+  "explanation": "ICD-10은 보험 급여 체계 때문에 'Organic, including symptomatic, mental disorders' 범주를 아직 쓴다. 다만 다른 모든 정신질환도 뇌의 병리를 가진다는 단서를 단다.\n①~④는 필기 내용 그대로다. 신경증/정신증 이분법은 DSM-III 이후, 기질성/기능성 구분은 DSM-IV부터 진단체계에서 빠졌다.",
+  "point": "3. 참고 — 신경증/정신증, 기질성/기능성"
+ },
+ {
+  "stem": "DSM-5에서 기능 평가 방법이 바뀐 것에 대한 설명으로 가장 옳은 것은?",
+  "choices": [
+   "GAF 점수를 Axis V에 그대로 기록한다.",
+   "미국정신의학회가 새로 만든 0–100점 단일 척도를 쓴다.",
+   "WHO가 개발한 WHODAS 2.0으로 지난 한 달 동안의 disability를 여러 영역에서 평가한다.",
+   "기능 평가는 진단에 필요 없어 생략한다.",
+   "교차절단 평가로 지능을 측정해 기능 수준을 정한다."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "DSM-5는 개념이 뚜렷하지 않은 GAF 대신 WHO Disability Assessment Schedule 2.0(WHODAS 2.0)을 쓴다. 지난 30일 동안의 어려움을 6개 영역에서 없음~극심함으로 점수화해 여러 측면을 평가한다.\n① DSM-5는 단축 구조라 Axis V가 없다. ② WHODAS는 WHO가 만들었고 단일 점수 척도가 아니다. ④ 기능 저하는 진단의 필수 요소다. ⑤ 교차절단 평가 13개 영역에 지능은 없다.",
+  "point": "4. 단축 구조와 disability 평가"
+ },
+ {
+  "stem": "DSM-5에서 정신장애를 배치한 원칙에 맞는 것은?",
+  "choices": [
+   "신경인지장애로 시작해 신경발달장애로 끝난다.",
+   "불안장애 장 안에서 범불안장애가 분리불안장애보다 앞에 놓인다.",
+   "조현병 다음에 우울장애, 그 다음에 양극성장애를 배치하였다.",
+   "도박장애를 '물질관련 및 중독장애'로 옮겼다.",
+   "외상후 스트레스장애를 불안장애 장 안에 그대로 두었다."
+  ],
+  "answer": [
+   4
+  ],
+  "explanation": "DSM-5는 도박장애를 '달리 분류되지 않는 충동장애'에서 '물질관련 및 중독장애'로 옮겼다.\n①·② 발달과 일생 주기 순서이므로 신경발달장애 → 신경인지장애, 장 안에서도 분리불안장애 → 범불안장애 순서다. ③ 밀접한 질환을 가까이 두어 조현병 → 양극성장애 → 우울장애 순서다. ⑤ PTSD는 불안장애에서 독립해 새 장이 되었다.",
+  "point": "4. 정신장애의 배치·장 배치 변경"
+ },
+ {
+  "stem": "DSM-IV에서 DSM-5로 바뀐 내용으로 옳지 않은 것은?",
+  "choices": [
+   "전반적 발달장애의 5개 질환이 자폐 스펙트럼 장애로 합쳐졌다.",
+   "물질 남용장애와 물질 의존장애가 물질 사용장애로 합쳐졌다.",
+   "공황장애와 광장공포증이 하나의 진단으로 합쳐졌다.",
+   "주요우울장애 진단기준에서 사별 배제가 삭제되었다.",
+   "폭식장애와 경도 신경인지장애가 추가되었다."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "DSM-5에서 공황장애와 광장공포증은 합쳐진 것이 아니라 따로 분리되었다(진단의 분리).\n①·② 진단의 결합(그 밖에 신체형 장애 여러 범주 → 신체증상장애), ④ 진단의 확장 — 사별했더라도 기준에 맞으면 주요우울장애로 진단, ⑤ 진단의 추가 모두 맞다.",
+  "point": "4. 진단의 결합·분리·확장·추가"
+ },
+ {
+  "stem": "DSM-5의 성격장애와 조현병 진단에 대한 설명으로 옳은 것은?",
+  "choices": [
+   "Section III의 대안 모델에서 편집성·분열성·회피성·의존성 성격장애가 제거되었다.",
+   "Section II에서 10가지 성격장애 중 4가지가 삭제되었다.",
+   "성격장애는 여전히 Axis II에만 기록한다.",
+   "조현병의 편집형·긴장형 등 아형이 유지되었다.",
+   "슈나이더 1급 증상 환각 하나만 있어도 조현병 진단기준 A를 충족한다."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Section III의 대안 모델은 편집성·분열성·회피성·의존성 성격장애 4가지를 제거하고 성격 기능 수준과 병리적 성격 특질로 평가한다.\n② Section II는 10가지 진단기준을 유지했다. ③ DSM-5는 축이 없어 성격장애도 주진단으로 진단할 수 있다. ④ 조현병 아형은 삭제되었다. ⑤ 기이한 망상·슈나이더 1급 증상 환각의 특별 지위가 진단기준에서 제거되었다.",
+  "point": "4. 진단의 제거 — 성격장애·조현병"
+ },
+ {
+  "stem": "DSM-5 Section III에 도입된 수준 1 교차절단 증상 평가(cross-cutting measure)의 13개 영역에 해당하는 것을 <보기>에서 모두 고르면?",
+  "box": [
+   "ㄱ. 자살 사고(suicidal ideation)",
+   "ㄴ. 반복 사고 및 행동(repetitive thoughts and behaviors)",
+   "ㄷ. 지남력(orientation)",
+   "ㄹ. 물질 사용(substance use)"
+  ],
+  "choices": [
+   "ㄱ, ㄷ",
+   "ㄴ, ㄹ",
+   "ㄱ, ㄴ, ㄹ",
+   "ㄱ, ㄷ, ㄹ",
+   "ㄱ, ㄴ, ㄷ, ㄹ"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "13개 영역은 우울, 분노, 조증, 불안, 신체증상, 자살사고, 정신증, 수면, 기억, 반복 사고 및 행동, 해리, 성격 기능, 물질 사용이다. 지남력은 들어 있지 않다(기출에서는 지능이 함정이었다).\n이 평가는 환자가 스스로 답하며 범주적 접근보다 풍부한 정보를 주고 치료 경과를 보기 쉽지만, 임상에서는 잘 쓰지 않는다.",
+  "point": "4. 차원적 평가의 도입(Section III)"
+ },
+ {
+  "stem": "갑상선 기능 저하증으로 우울한 기분이 생긴 환자를 DSM-5 방식으로 진단할 때 쓰는 표현과 그 이유가 바르게 짝지어진 것은?",
+  "choices": [
+   "Mood disorder due to general medical condition – 정신질환과 신체질환을 구분하기 위해",
+   "Mood disorder due to another medical condition – 정신질환도 medical condition의 하나라는 뜻을 담기 위해",
+   "Organic mood disorder – 원인이 명확한 기질성 장애이므로",
+   "Mood disorder due to physical disorder – 정신-신체 이분법을 유지하기 위해",
+   "Endogenous depression – 뇌의 질환으로 생긴 우울증이므로"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "DSM-5는 general medical condition 대신 another medical condition을 쓴다. general이라고 하면 정신질환은 medical condition이 아닌 것처럼 오해할 수 있어서다.\n① general medical condition은 DSM-IV 표현이다. ③ organic은 DSM-IV에서 삭제되었다. ④ physical disorder는 DSM-IV 이전 표현으로, DSM-IV가 정신-신체 이분법을 벗어나려고 바꿨다. ⑤ 내인성 우울증은 DSM-II 개념이다.",
+  "point": "4. another medical condition"
+ },
+ {
+  "stem": "2022년 개정된 DSM-5-TR에 대한 설명으로 옳은 것은?",
+  "choices": [
+   "DSM-5의 장 배치를 크게 바꾸고 다축 평가체계를 다시 도입하였다.",
+   "애도 반응이 6개월 이상 지속되면 지속성 애도장애로 진단하도록 추가하였다.",
+   "양극성 관련 장애와 우울장애 중 어느 쪽인지 고르기 어려울 때 쓰는 상세불명의 기분장애를 추가하였다.",
+   "임상적 주목을 필요로 하는 다른 상태에서 자살행동을 삭제하였다.",
+   "Functional neurological syndrome을 conversion disorder로 바꾸었다."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "DSM-5-TR은 상세불명의 양극성 관련 장애와 상세불명의 우울장애 사이에서 고르기 어려울 때(예: acute agitation) 쓰는 unspecified mood disorder를 추가했다.\n① 본문 개정판이라 큰 틀은 DSM-5와 같고 다축은 다시 도입되지 않았다. ② 지속성 애도장애는 12개월 이상이다. ④ 자살행동과 비자살적 자해(NSSI)가 오히려 추가되었다. ⑤ 방향이 반대 — conversion disorder → functional neurological syndrome.",
+  "point": "5. DSM-5-TR"
+ },
+ {
+  "stem": "DSM-5-TR에서 바뀐 용어로 옳지 않은 것은?",
+  "choices": [
+   "Neuroleptic medications → antipsychotic medications or other dopamine receptor blocking agents",
+   "Intellectual disability → intellectual developmental disorder",
+   "Conversion disorder → functional neurological syndrome",
+   "Desired gender → experienced gender",
+   "Gender-affirming treatment regimen → cross-sex treatment regimen"
+  ],
+  "answer": [
+   5
+  ],
+  "explanation": "Gender dysphoria 관련 용어는 cross-sex treatment regimen에서 gender-affirming treatment regimen으로 바뀌었다. 5번은 방향이 거꾸로다.\n나머지는 모두 DSM-5-TR의 용어 변경이다(natal male/female → individual assigned male/female at birth도 있다).",
+  "point": "5. 용어 변경"
+ },
+ {
+  "stem": "ICD에 대한 설명으로 옳지 않은 것은?",
+  "choices": [
+   "유병률·사망률 등 전 세계 보건 통계의 표준 지침이다.",
+   "비의료 전문가도 쓸 수 있도록 진단 지침이 간략하고 덜 엄격하다.",
+   "제6판부터 정신장애를 별도의 범주로 다루었다.",
+   "정신 및 행태 장애는 F코드로 분류되며 F30.2의 '3'은 기분장애를 뜻한다.",
+   "ICD의 다축체계는 DSM-IV와 같이 5개의 축으로 이루어진다."
+  ],
+  "answer": [
+   5
+  ],
+  "explanation": "ICD의 다축체계는 축 I 임상진단, 축 II 후유장애, 축 III 상황적 요인의 3개 축이다. 5개 축은 DSM-III~IV의 다축평가다.\nF30.2는 F 정신장애 장, 3 기분장애, 0 조증삽화, 2 정신병적 증상 동반이다.",
+  "point": "6. ICD"
+ },
+ {
+  "stem": "정신장애의 진단 분류 유형에 대한 설명으로 옳은 것은?",
+  "choices": [
+   "범주적 분류는 질병 상태를 건강한 상태와 정도의 차이로 본다.",
+   "차원적 분류에서는 특정 질환이 '있다' 또는 '없다'로 판단한다.",
+   "현재 진단체계는 차원적 분류가 중심이며 범주적 분류를 보조로 쓴다.",
+   "차원적 접근은 범주적으로 '장애 없음'인 사람에서도 아증후군·전구기 양상을 확인할 수 있게 한다.",
+   "정신장애는 대부분 원인적 분류를 따른다."
+  ],
+  "answer": [
+   4
+  ],
+  "explanation": "차원적 접근은 같은 진단 안의 개별 차이(증상의 강도·빈도·기간)와, 범주적으로는 장애가 없다고 나온 사람의 아증후군·전구기 양상까지 보여 준다.\n①·② 범주적/차원적 설명이 서로 바뀌었다. ③ 현재는 범주적 분류가 중심이고 차원적 분류를 병행하는 방향으로 바뀌고 있다. ⑤ 정신장애는 원인을 아는 몇몇 예를 빼면 증상에 근거한 기술적 분류를 한다.",
+  "point": "7. 범주적 vs 차원적 분류"
+ },
+ {
+  "stem": "28세 남자가 우울감, 의욕 저하, 불면으로 입원해 주요우울장애로 진단받고 항우울제 치료를 받았다. 퇴원 3주 뒤 말이 많아지고 잠을 거의 자지 않으며 과소비를 한다며 가족이 데려왔다. 아버지는 양극성장애로 치료 중이다. 이 사례가 보여 주는 현 정신의학 진단체계의 문제점으로 가장 적합한 것은?",
+  "choices": [
+   "단면적(cross-sectional) 진단기준이라 현재 증상 위주로 평가해 오진할 수 있고, 가족력 같은 생물학적 정보가 진단기준에 반영되지 않는다.",
+   "진단을 뇌영상 소견에 지나치게 의존한다.",
+   "차원적 분류가 지나치게 강조되어 범주를 정할 수 없다.",
+   "다축평가체계 때문에 기록할 항목이 너무 많다.",
+   "RDoC의 domain을 그대로 진단기준으로 쓴다."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "현 진단체계는 단면적 기준으로 최근·현재 증상만 보므로 조현병·양극성장애·우울증 감별이 어렵고, 양극성장애의 강력한 위험인자인 가족력도 진단기준에 들어가 있지 않다. 수업에서도 주요우울장애로 입원 치료한 뒤 집에서 들뜬 환자 예를 들었다.\n② 정신과 진단은 검사가 아니라 면담에 근거한다. ③ 현재는 범주적 분류가 중심이다. ④ DSM-5는 단축 구조다. ⑤ RDoC는 연구용 체계이며 현재 진단 범주와 별개다.",
+  "point": "8. 현 진단체계의 문제점"
+ },
+ {
+  "stem": "미국 국립정신보건원(NIMH)이 제안한 Research Domain Criteria(RDoC)에 대한 설명으로 옳은 것은?",
+  "choices": [
+   "DSM-5의 진단 범주를 바탕으로 생물학적 지표를 덧붙인 체계이다.",
+   "범주적 분류체계로 질환의 유무를 판정한다.",
+   "임상 진료에서 보험 청구를 위해 사용하도록 만들어졌다.",
+   "연구 영역/개념마다 gene, molecule, cell, circuit, behavior 등 여러 분석 단위를 사용한다.",
+   "연구 영역(domain)은 negative valence systems 하나로 이루어진다."
+  ],
+  "answer": [
+   4
+  ],
+  "explanation": "RDoC는 domain/construct마다 genes·molecules·cells·circuits·physiology·behavior·self-reports 등 다양한 분석 단위를 쓰는 연구용 체계다.\n① 현재의 진단 범주를 전혀 반영하지 않는다. ② 차원적 분류체계다. ③ 기초 행동신경과학에 기반한 연구 체계이며 보험 청구용이 아니다. ⑤ domain은 negative valence, positive valence, cognitive, social processes, arousal/regulatory의 다섯 가지다.",
+  "point": "8. RDoC"
+ }
+]
