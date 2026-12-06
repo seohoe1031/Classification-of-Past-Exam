@@ -181,6 +181,49 @@ header.top .today{margin:0; font-size:15px; color:var(--muted); font-variant-num
   .session-subject{font-size:16.5px}
 }
 
+/* ---- 주간 보기 (일주일을 한 화면에) ---- */
+.btn-view[aria-pressed=true]{border-color:var(--theory); color:var(--theory)}
+.tt-body.is-week{display:block}
+.tt-body.is-week .weekpanel{display:none}
+.wk-grid{display:grid; grid-template-columns:30px repeat(var(--n),minmax(0,1fr)); grid-template-rows:auto repeat(4,minmax(46px,auto)) 22px repeat(4,minmax(46px,auto)); gap:3px; font-size:12.5px; line-height:1.35}
+.wk-head{font:inherit; color:inherit; background:var(--sheet); border:1px solid var(--rule); border-radius:10px; padding:6px 2px; text-align:center; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; position:relative; min-width:0}
+.wk-head:hover{border-color:var(--faint)}
+.wk-head b{font-size:14px; font-weight:700}
+.wk-head span{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+.wk-head.is-today{border-color:var(--today); box-shadow:inset 0 0 0 1px var(--today)}
+.wk-head.is-today b{color:var(--today)}
+.wk-head .wk-memo{position:absolute; top:5px; right:5px; width:6px; height:6px; border-radius:50%; background:var(--theory)}
+.wk-time{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.wk-time b{font-size:13px; font-weight:700; color:var(--ink)}
+.wk-time span{font-size:9.5px; letter-spacing:-.02em}
+.wk-empty{border:1px dashed var(--rule); border-radius:8px; opacity:.6}
+.wk-empty.is-today{background:color-mix(in srgb,var(--today) 6%,transparent)}
+.wk-lunch{border-radius:6px; background:var(--lunch-bg); color:var(--lunch-c); font-size:10.5px; font-weight:600; display:flex; align-items:center; justify-content:center; min-height:20px}
+.wk-cell{font:inherit; color:inherit; text-align:left; background:var(--sheet); border:1px solid var(--rule); border-radius:8px; padding:5px 6px 5px 9px; cursor:pointer; position:relative; min-width:0; overflow:hidden; display:flex; flex-direction:column; gap:2px}
+.wk-cell:hover{border-color:var(--faint)}
+.wk-cell::before{content:""; position:absolute; left:3px; top:5px; bottom:5px; width:3px; border-radius:3px; background:var(--sc,var(--faint))}
+.wk-cell.is-today{border-color:color-mix(in srgb,var(--today) 45%,var(--rule))}
+.wk-cell .wk-sub{font-weight:600; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; word-break:keep-all; overflow-wrap:anywhere}
+.wk-cell .wk-prof{font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wk-cell .wk-tag{align-self:flex-start; font-size:10px; font-weight:600; padding:0 6px; border-radius:999px}
+.wk-banner{border-radius:8px; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px 4px; font-weight:600; font-size:12.5px; word-break:keep-all; overflow-wrap:anywhere; cursor:pointer; border:1px solid var(--rule)}
+.wk-banner.holiday{background:var(--tag-holiday-bg); color:var(--tag-holiday-c)}
+.wk-banner.allday{background:var(--tag-jump-bg); color:var(--tag-jump-c)}
+.wk-online{grid-column:1/-1; font-size:11px; color:var(--muted); padding:6px 2px 0}
+.wk-hint{margin:10px 0 0; font-size:12px; color:var(--faint); text-align:center}
+@media (max-width:560px){
+  .btn-view .vs{display:none}
+  .wk-grid{grid-template-columns:22px repeat(var(--n),minmax(0,1fr)); gap:2px; font-size:10.5px; line-height:1.3}
+  .wk-time span{display:none}
+  .wk-head b{font-size:13px} .wk-head span{font-size:10px}
+  .wk-cell{padding:4px 3px 4px 7px; border-radius:6px}
+  .wk-cell::before{left:2px; width:2.5px}
+  .wk-cell .wk-prof{font-size:9.5px}
+  .wk-cell .wk-tag{display:none}
+  .wk-cell .wk-sub{-webkit-line-clamp:5}
+  .wk-banner{font-size:11px}
+}
+
 /* ---- 강의계획서 ---- */
 .panel-head{padding-top:30px}
 .panel-head h2{font-family:var(--serif); font-weight:700; font-size:clamp(25px,4vw,32px); margin:0 0 6px; line-height:1.3; text-wrap:balance}
@@ -623,6 +666,7 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
       <label class="visually-hidden" for="tt-search">과목, 교수님, 필야, 날짜 검색</label>
       <input id="tt-search" class="tt-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="과목·교수님·필야·날짜 검색 (예: 심잡음, 정지웅, 10/5)">
       <button class="btn-notes" id="notesBtn" type="button" hidden aria-haspopup="dialog">정리본 받기</button>
+      <button class="btn-notes btn-view" id="viewBtn" type="button" aria-pressed="false">주간<span class="vs"> 보기</span></button>
       <button class="btn-today" id="todayBtn" type="button">오늘</button>
     </div>
     <div class="tt-body" id="appBody">
@@ -1382,7 +1426,7 @@ function tagOf(subject){
 }
 function parseDateQuery(q){ const m=q.match(/^(\d{1,2})[\/.\-](\d{1,2})$/); if(!m) return null; return '-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0'); }
 
-const tt={viewDate:null, query:'', memos:{}, sync:'local'};
+const tt={viewDate:null, query:'', memos:{}, sync:'local', mode:(()=>{ try{ return localStorage.getItem('med-timetable-view')==='week'?'week':'day'; }catch(e){ return 'day'; } })()};
 let memoDb=null, pushedLocal=false;
 const memoTimers={};
 
@@ -1524,10 +1568,72 @@ function buildDayHTML(){
   html+='<div class="memo-hint" id="memoHint">'+esc(hintText())+'</div></div>';
   return {html, dayIso:day.d};
 }
+
+/* ---- 주간 보기: 그 주(월~토)를 1~9교시 칸에 한꺼번에 ---- */
+function weekDaysOf(day){
+  return DATA.filter(d=>d.wk===day.wk && !(d.w==='토' && !(d.s&&d.s.length) && !d.a));   // 수업 없는 토요일은 뺀다
+}
+function buildWeekHTML(){
+  const today=todayISO(), day=DATA.find(d=>d.d===currentISO())||DATA[0];
+  const days=weekDaysOf(day); if(!days.length) days.push(day);
+  const range=monthDay(days[0].d)+' – '+monthDay(days[days.length-1].d);
+  let html='<div class="daynav"><div class="nav-group"><button type="button" class="nav-btn" data-prevweek aria-label="1주 전" title="1주 전">‹</button></div>';
+  html+='<div class="date-block"><p class="date-heading">'+esc(day.wk)+(days.some(d=>d.d===today)?'<span class="badge-today">이번 주</span>':'')+'</p>';
+  html+='<p class="week-sub">'+esc(range)+' · '+courseLinks(day.c)+'</p></div>';
+  html+='<div class="nav-group"><button type="button" class="nav-btn" data-nextweek aria-label="1주 뒤" title="1주 뒤">›</button></div></div>';
+  const n=days.length, R=p=>p+1;   // 1행은 요일 머리, p교시는 p+1행
+  html+='<div class="wk-grid" style="--n:'+n+'">';
+  html+='<div style="grid-row:1;grid-column:1"></div>';
+  days.forEach((d,i)=>{
+    const isT=d.d===today, memo=tt.memos[d.d];
+    html+='<button type="button" class="wk-head'+(isT?' is-today':'')+'" style="grid-row:1;grid-column:'+(i+2)+'" data-dayview="'+esc(d.d)+'" title="'+esc(shortDateLabel(d.d))+' 자세히 보기"><b>'+esc(d.w)+'</b><span>'+esc(monthDay(d.d))+'</span>'+(memo?'<i class="wk-memo" aria-label="메모 있음"></i>':'')+'</button>';
+  });
+  for(let p=1;p<=9;p++){
+    html+='<div class="wk-time'+(p===5?' wk-lunchrow':'')+'" style="grid-row:'+R(p)+';grid-column:1"><b>'+(p===5?'':p)+'</b><span>'+(p===5?'':PERIODS[p][0])+'</span></div>';
+  }
+  const online=[];
+  days.forEach((d,i)=>{
+    const col=i+2, isT=d.d===today, tcls=isT?' is-today':'';
+    if(d.h||d.a){
+      html+='<div class="wk-banner '+(d.h?'holiday':'allday')+'" style="grid-row:2/11;grid-column:'+col+'" data-dayview="'+esc(d.d)+'">'+esc(d.h||d.a)+'</div>';
+      return;
+    }
+    const cover={};
+    (d.s||[]).forEach(row=>{
+      if(!row[0]){ online.push([d,row]); return; }
+      for(let p=row[0];p<=row[1];p++) cover[p]=1;
+      const subject=row[2], prof=row[3]||'', t=tagOf(subject), cid=sessionCid(d,subject);
+      html+='<button type="button" class="wk-cell'+tcls+'"'+(cid?' data-cid="'+cid+'"':'')+' style="grid-row:'+R(row[0])+'/'+(R(row[1])+1)+';grid-column:'+col+'" data-dayview="'+esc(d.d)+'" title="'+esc(timeLabel(row[0],row[1])+' · '+subject+(prof?' · '+prof:''))+'">';
+      if(t!=='lecture') html+='<span class="wk-tag" style="color:var(--tag-'+t+'-c);background:var(--tag-'+t+'-bg)">'+esc(TAG_META[t])+'</span>';
+      html+='<span class="wk-sub">'+esc(subject)+'</span>'+(prof?'<span class="wk-prof">'+esc(prof)+'</span>':'')+'</button>';
+    });
+    for(let p=1;p<=9;p++){
+      if(cover[p]) continue;
+      html+= p===5 ? '<div class="wk-lunch wk-lunchrow" style="grid-row:'+R(5)+';grid-column:'+col+'">점심</div>'
+                   : '<div class="wk-empty'+tcls+'" style="grid-row:'+R(p)+';grid-column:'+col+'"></div>';
+    }
+  });
+  html+='</div>';
+  if(online.length) html+='<p class="wk-online">교시 없이 대체: '+online.map(([d,row])=>'<button type="button" class="clink" data-dayview="'+esc(d.d)+'">'+esc(d.w+' '+row[2])+'</button>').join(', ')+'</p>';
+  html+='<p class="wk-hint">요일이나 수업 칸을 누르면 그날 시간표(메모·자료)가 열립니다.</p>';
+  return html;
+}
+function setViewMode(m){
+  tt.mode=m; try{ localStorage.setItem('med-timetable-view',m); }catch(e){}
+  renderAll();
+}
+function syncViewUI(){
+  const wk=tt.mode==='week' && !(tt.query||'').trim();
+  const body=document.getElementById('appBody'); if(body) body.classList.toggle('is-week',wk);
+  const b=document.getElementById('viewBtn');
+  if(b){ b.setAttribute('aria-pressed',tt.mode==='week'?'true':'false'); b.innerHTML=(tt.mode==='week'?'일별':'주간')+'<span class="vs"> 보기</span>'; }
+}
 function renderMain(){
   const mainEl=document.getElementById('mainContent');
   const q=(tt.query||'').trim();
+  syncViewUI();
   if(q){ mainEl.innerHTML=buildResultsHTML(q); }
+  else if(tt.mode==='week'){ mainEl.innerHTML=buildWeekHTML(); }
   else {
     const built=buildDayHTML();
     mainEl.innerHTML=built.html;
@@ -1564,10 +1670,12 @@ function initTimetable(){
   tt.viewDate=DATA[findTodayIdx(todayISO())].d;
   document.getElementById('todaySub').textContent=fullDateLabel(todayISO());
   document.getElementById('todayBtn').addEventListener('click',goToday);
+  document.getElementById('viewBtn').addEventListener('click',()=>setViewMode(tt.mode==='week'?'day':'week'));
   document.getElementById('tt-search').addEventListener('input',e=>{ tt.query=e.target.value; renderMain(); });
   document.getElementById('appBody').addEventListener('click',e=>{
     const g=e.target.closest('[data-goto]'); if(g){ select(g.dataset.goto,true); return; }
     const j=e.target.closest('[data-jump]'); if(j){ jumpTo(j.getAttribute('data-jump')); return; }
+    const dv=e.target.closest('[data-dayview]'); if(dv){ tt.mode='day'; try{ localStorage.setItem('med-timetable-view','day'); }catch(_){} jumpTo(dv.getAttribute('data-dayview')); window.scrollTo(0,0); return; }
     if(e.target.closest('[data-prevweek]')){ goWeek(-1); return; }
     if(e.target.closest('[data-nextweek]')){ goWeek(1); return; }
     if(e.target.closest('[data-prev]')){ goPrev(); return; }
