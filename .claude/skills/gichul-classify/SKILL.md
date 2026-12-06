@@ -154,7 +154,7 @@ One commit per exam is fine. When done, always merge into `main` and push withou
   `build_lectures.py <과목>` and `build_answers.py <과목>`, commit.
 - **나뉜 수업은 합치지 않는다**(사용자 요청, 2026-12-03): 강의계획서의 「○○1」「○○2」(「1~4」)는 출제자가 같아도 각각
   따로 분류한다 — 내용으로 나누고(`--by 내용`, `--why` 에 범위), 과목정보 그 수업 `memo` 에 「나눔 범위」를 적는다.
-  사용자가 콕 집어 "합쳐줘" 할 때만 아래처럼 합친다. (이미 합친 것: 정신건강의학 02+03, 진단의기본 34+35)
+  사용자가 콕 집어 "합쳐줘" 할 때만 아래처럼 합친다. (이미 합친 것: 정신건강의학 02+03, 15+16, 진단의기본 34+35)
 - **"두 수업 합쳐줘" / "이름 바꿔줘" / "바뀐 파일은 (수정) 붙여줘"** → edit `_자동관리/과목정보/<과목>.json`, never the
   school's `name`: `"show_name"` (name used in PDFs/files), `"merged_into": "<id>"` on the absorbed
   lecture (it keeps its id so numbers don't shift, gets no file, `classify.py` refuses it and
