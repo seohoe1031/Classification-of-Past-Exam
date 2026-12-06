@@ -199,7 +199,13 @@ header.top .today{margin:0; font-size:15px; color:var(--muted); font-variant-num
 .wk-empty{border:1px dashed var(--rule); border-radius:8px; opacity:.6}
 .wk-empty.is-today{background:color-mix(in srgb,var(--today) 6%,transparent)}
 .wk-lunch{border-radius:6px; background:var(--lunch-bg); color:var(--lunch-c); font-size:10.5px; font-weight:600; display:flex; align-items:center; justify-content:center; min-height:20px}
-.wk-cell{font:inherit; color:inherit; text-align:left; background:var(--sheet); border:1px solid var(--rule); border-radius:8px; padding:5px 6px 5px 9px; cursor:pointer; position:relative; min-width:0; overflow:hidden; display:flex; flex-direction:column; gap:2px}
+.wk-cell{background:var(--sheet); border:1px solid var(--rule); border-radius:8px; padding:5px 6px 5px 9px; position:relative; min-width:0; overflow:hidden; display:flex; flex-direction:column; gap:4px}
+.wk-main{font:inherit; color:inherit; text-align:left; background:none; border:0; padding:0; margin:0; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 auto}
+.wk-acts{display:flex; flex-wrap:wrap; gap:3px}
+.wk-acts .wk-act{display:inline-flex; align-items:center; gap:0; font:inherit; font-size:10.5px; font-weight:600; line-height:1.2; padding:2px 7px; min-height:0; border:1px solid var(--rule); border-radius:999px; background:var(--paper); color:var(--ink); text-decoration:none; cursor:pointer; white-space:nowrap}
+.wk-acts .wk-act:hover{border-color:var(--faint)}
+.wk-acts .wk-act.wk-study{border-color:var(--teal); background:var(--teal-bg); color:var(--teal)}
+.wk-acts .wk-act.wk-quiz{font-weight:700}
 .wk-cell:hover{border-color:var(--faint)}
 .wk-cell::before{content:""; position:absolute; left:3px; top:5px; bottom:5px; width:3px; border-radius:3px; background:var(--sc,var(--faint))}
 .wk-cell.is-today{border-color:color-mix(in srgb,var(--today) 45%,var(--rule))}
@@ -220,6 +226,8 @@ header.top .today{margin:0; font-size:15px; color:var(--muted); font-variant-num
   .wk-cell::before{left:2px; width:2.5px}
   .wk-cell .wk-prof{font-size:9.5px}
   .wk-cell .wk-tag{display:none}
+  .wk-acts{gap:2px}
+  .wk-acts .wk-act{font-size:9.5px; padding:2px 4px}
   .wk-cell .wk-sub{-webkit-line-clamp:5}
   .wk-banner{font-size:11px}
 }
@@ -1603,9 +1611,12 @@ function buildWeekHTML(){
       if(!row[0]){ online.push([d,row]); return; }
       for(let p=row[0];p<=row[1];p++) cover[p]=1;
       const subject=row[2], prof=row[3]||'', t=tagOf(subject), cid=sessionCid(d,subject);
-      html+='<button type="button" class="wk-cell'+tcls+'"'+(cid?' data-cid="'+cid+'"':'')+' style="grid-row:'+R(row[0])+'/'+(R(row[1])+1)+';grid-column:'+col+'" data-dayview="'+esc(d.d)+'" title="'+esc(timeLabel(row[0],row[1])+' · '+subject+(prof?' · '+prof:''))+'">';
+      html+='<div class="wk-cell'+tcls+'"'+(cid?' data-cid="'+cid+'"':'')+' style="grid-row:'+R(row[0])+'/'+(R(row[1])+1)+';grid-column:'+col+'">';
+      html+='<button type="button" class="wk-main" data-dayview="'+esc(d.d)+'" title="'+esc(timeLabel(row[0],row[1])+' · '+subject+(prof?' · '+prof:''))+'">';
       if(t!=='lecture') html+='<span class="wk-tag" style="color:var(--tag-'+t+'-c);background:var(--tag-'+t+'-bg)">'+esc(TAG_META[t])+'</span>';
       html+='<span class="wk-sub">'+esc(subject)+'</span>'+(prof?'<span class="wk-prof">'+esc(prof)+'</span>':'')+'</button>';
+      if(window.S3 && t!=='exam') try{ html+=S3.weekActs(cid,subject); }catch(e){}
+      html+='</div>';
     });
     for(let p=1;p<=9;p++){
       if(cover[p]) continue;
@@ -1615,7 +1626,7 @@ function buildWeekHTML(){
   });
   html+='</div>';
   if(online.length) html+='<p class="wk-online">교시 없이 대체: '+online.map(([d,row])=>'<button type="button" class="clink" data-dayview="'+esc(d.d)+'">'+esc(d.w+' '+row[2])+'</button>').join(', ')+'</p>';
-  html+='<p class="wk-hint">요일이나 수업 칸을 누르면 그날 시간표(메모·자료)가 열립니다.</p>';
+  html+='<p class="wk-hint">요일이나 수업 이름을 누르면 그날 시간표(메모·문제지 등)가 열립니다.</p>';
   return html;
 }
 function setViewMode(m){
@@ -4145,12 +4156,33 @@ window.S3=(function(){
       const s=SUBJ.find(x=>x.cid===l.cid);
       const up=APPM&&!GUEST&&s ? upBtn('study',OWNER()?'now':'mine',s,l,l.stage==='pre'?'올해 필기 올리기':l.s?'필기 다시 올리기':'필기 올리기','tt-doc tt-up') : '';
       const qu=s&&window.KNU1_QUIZ&&KNU1_QUIZ.has(s.subject,l.id) ? `<a class="tt-doc tt-quiz" href="${h(KNU1_QUIZ.url(s.subject,l.id))}">Quiz</a>` : '';   // 기출 풀이 앱의 그 수업으로
+      const tx=s&&(l.tx||[]).length ? `<button type="button" class="tt-doc tt-tx" data-tx-subj="${h(s.subject)}" data-tx-lid="${h(l.id)}">전사본</button>` : '';   // 전사본 탭의 그 수업으로
       const bulk=up ? `<button type="button" class="tt-doc tt-up tt-bulk" data-bulk="${OWNER()?'now':'mine'}" data-subj="${h(s.subject)}" data-lid="${h(l.id)}">여러 개 올리기</button>` : '';
-      if(!items.length && !picks && !up && !qu) return '';
-      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${picks}${qu}${up}${bulk}</div>`;
+      if(!items.length && !picks && !up && !qu && !tx) return '';
+      return `<div class="tt-docs">${many?`<span class="tt-lec">${h(l.name)}</span>`:''}${items.map(([t,p,c])=>`<a class="${c}" href="${h(blob(p))}" target="_blank" rel="noopener" data-path="${h(p)}">${h(t)}</a>`).join('')}${picks}${tx}${qu}${up}${bulk}</div>`;
     }).join('');
     return html;
   }
+
+  /* 주간 보기 칸: 학습자료 · 전사본 · Quiz 만 작게 */
+  function weekActs(cid,name){
+    const ls=findLecs(cid,name); if(!ls.length) return '';
+    const out=[];
+    ls.forEach(l=>{
+      const pre=ls.length>1?(l.id+' '):'';
+      if(l.s) out.push(`<a class="tt-doc wk-act wk-study" href="${h(blob(l.s))}" target="_blank" rel="noopener" data-path="${h(l.s)}" data-label="${h(l.name+' '+studyLabel(l))}" title="${h(l.name)} 학습자료">${h(pre)}자료</a>`);
+      const s=SUBJ.find(x=>x.cid===l.cid);
+      if(s&&(l.tx||[]).length) out.push(`<button type="button" class="wk-act" data-tx-subj="${h(s.subject)}" data-tx-lid="${h(l.id)}" title="${h(l.name)} 전사본">${h(pre)}전사본</button>`);
+      if(s&&window.KNU1_QUIZ&&KNU1_QUIZ.has(s.subject,l.id)) out.push(`<a class="wk-act wk-quiz" href="${h(KNU1_QUIZ.url(s.subject,l.id))}" title="${h(l.name)} 기출 풀이">${h(pre)}Quiz</a>`);
+    });
+    return out.length?`<div class="wk-acts">${out.join('')}</div>`:'';
+  }
+  /* 전사본 버튼(하루 보기·주간 보기 둘 다) → 전사본 탭의 그 수업 */
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-tx-subj]'); if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    if(window.KNUTS_GOTO) KNUTS_GOTO(t.dataset.txSubj,t.dataset.txLid);
+  });
 
   if(APPM) document.addEventListener('click',e=>{
     if(!window.APPX) return;
@@ -4160,7 +4192,7 @@ window.S3=(function(){
     if(u){ const s=SUBJ.find(x=>x.subject===u.dataset.subj), l=s&&s.lectures.find(x=>x.id===u.dataset.lid);
       if(l) APPX.openUpload({kind:'study', mode:u.dataset.mode, subject:s, lecture:l, again:!!l.s, stage:u.dataset.stage}); return; }
     const d=e.target.closest('a.tt-doc[data-path]'); if(!d) return;
-    e.preventDefault(); APPX.openPdf(d.dataset.path, d.textContent);
+    e.preventDefault(); APPX.openPdf(d.dataset.path, d.dataset.label||d.textContent);
   });
 
   /* 강의계획서 수업 줄에 「기출 n · 자료」 */
@@ -4184,7 +4216,7 @@ window.S3=(function(){
     $('#g-editnote').hidden=!CAN;
     if(CAN) render();
   })();
-  return {goto, badge, sessDocs, findLecs, render, subjects:SUBJ, codeURL};
+  return {goto, badge, sessDocs, weekActs, findLecs, render, subjects:SUBJ, codeURL};
 })();
 
 if(window.S2) S2.sync();
@@ -5480,6 +5512,22 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
   }
 
   window.KNUTS_RENDER=()=>{ if(view) open(); else list(); };
+  /* 시간표의 「전사본」 → 그 수업 전사본 바로 열기. 이 앱에 전사본 탭이 없으면 전사본 앱을 새 창으로 열고 거기서 이어서 연다 */
+  function goLec(subj,lid){
+    const s=(G().subjects||[]).find(x=>x.subject===subj||subKey(x)===subj);
+    const l=s&&(s.lectures||[]).find(x=>String(x.id)===String(lid));
+    if(!l||!(l.tx||[]).length) return false;
+    view={s,l,i:0}; state.sub=subKey(s); state.q=''; state.only=false; state.lastL=String(l.id);
+    return true;
+  }
+  window.KNUTS_GOTO=(subj,lid)=>{
+    if(!goLec(subj,lid)) return;
+    LS.set('kn-goto',JSON.stringify({subj,lid,at:Date.now()}));
+    if(typeof select==='function') select('knuts',true);
+    if(!panel.hidden){ try{ localStorage.removeItem('kn-goto'); }catch(e){} window.scrollTo(0,0); }
+  };
+  try{ const g=JSON.parse(LS.get('kn-goto')||'null'); localStorage.removeItem('kn-goto');
+    if(g&&Date.now()-g.at<120000) goLec(g.subj,g.lid); }catch(e){}
   /* 주소가 #knuts 인 채로 열거나 새로고침하면 탭은 이 코드보다 먼저 켜진다 → 여기서 바로 그린다 */
   if(!panel.hidden) window.KNUTS_RENDER();
 })();
