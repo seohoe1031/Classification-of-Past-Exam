@@ -99,7 +99,7 @@ for f in sorted(glob.glob('_자동관리/과목정보/*.json')):
     for L in info['lectures']:
         lid = L['id']
         q = next((x for x in q_files if x.startswith(lid + '_') and x.endswith('.pdf')), None)
-        a = next((x for x in a_files if x.startswith(lid + '_') and x.endswith('_정답해설.pdf')), None)
+        a = next((x for x in a_files if x.startswith(lid + '_') and re.search(r'_정답해설(\(.*\))?\.pdf$', x)), None)   # 끝에 (수정) 같은 file_marks 가 붙어도
         s = next((x for x in s_files if x.startswith(lid + '_') and re.search(r'_학습자료(\(수업 [전후]\))?\.pdf$', x)), None)
         pq = next((x for x in pq_files if x.startswith(lid + '_') and x.endswith('_변형문제.pdf')), None)
         pa = next((x for x in pa_files if x.startswith(lid + '_') and x.endswith('_변형문제_정답해설.pdf')), None)
