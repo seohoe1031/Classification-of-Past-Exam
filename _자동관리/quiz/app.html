@@ -189,7 +189,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120800';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120800」 */
+const VER='120801';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120801」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -273,7 +273,7 @@ function start(lec){
   queue=list.map(i=>i.id);qi=0;
   const lname=lec?`${lec} ${LEC[lec].t}`:'전체';
   $('qttl').textContent=`${{p:'기출',v:'변형',w:'오답',s:'스크랩'}[opt.mode]} · ${lname}`;
-  $('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
+  enterQ(lec);$('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
 }
 /* 시험: bank.exams 가 있으면 그것(한 해에 시험이 둘 이상), 없으면 연도마다 하나 */
 function YEARS(){return[...new Set(bank.items.filter(i=>i.k==='p').map(i=>i.y))].sort()}
@@ -284,7 +284,7 @@ function startExam(y,resume){
   queue=list.map(i=>i.id);qi=0;
   if(resume){const k=list.findIndex(i=>!done(i.id));if(k>0)qi=k}
   $('qttl').textContent=`${(EXAMS().find(e=>e.x===y)||{t:y}).t} 기출 · 시험지 순서`;
-  $('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
+  enterQ(null);$('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
 }
 function byId(id){return all().find(i=>i.id===id)}
 function renderQ(){
@@ -473,7 +473,17 @@ function go(d){flushMemo();const n=queue.length;
   if(d>0&&qi>=n-1){if(opt.mode==='p'&&pool('v',curLec).length){const t=stat(queue.map(byId).filter(Boolean));const lec=curLec;
       opt.mode='v';saveLocal();start(lec);toast(`기출 ${t.n}문항 중 ${t.ok}개 정답 — 이제 변형문제예요`);return}
     back();return}qi=Math.max(0,Math.min(n-1,qi+d));renderQ();window.scrollTo({top:0})}
-function back(){flushMemo();$('qresetDlg').classList.remove('on');$('quiz').hidden=true;$('home').hidden=false;renderHome()}
+function showHome(){flushMemo();$('qresetDlg').classList.remove('on');$('quiz').hidden=true;$('home').hidden=false;renderHome()}
+/* 주소: 문제 화면은 #과목/수업, 홈은 #과목. 앱 안에서 문제를 열면 기록을 하나 쌓아(pushState) 브라우저 뒤로가기도 홈으로 온다.
+   링크(#과목/01)로 바로 들어온 경우는 기록을 쌓지 않고, 나갈 때 주소에서 수업 번호만 지운다 — 새로고침하면 홈 */
+function qURL(lec){return location.pathname+location.search+'#'+encodeURIComponent(SUBJ.key)+(lec?'/'+lec:'')}
+function enterQ(lec){let cur='';try{cur=decodeURIComponent(location.hash.slice(1))}catch(e){}
+  const inQ=!$('quiz').hidden,q=history.state&&history.state.q;
+  if(!inQ&&!q&&cur.includes('/'))return history.replaceState(null,'',qURL(lec));   /* 링크로 들어옴 */
+  if(inQ||q)history.replaceState(q?{q:1}:null,'',qURL(lec));else history.pushState({q:1},'',qURL(lec))}
+function back(){if(history.state&&history.state.q&&!$('quiz').hidden){history.back();return}
+  showHome();if(SUBJ)history.replaceState(null,'',qURL(null))}
+window.addEventListener('popstate',()=>{if(!$('quiz').hidden&&!(history.state&&history.state.q)){showHome();if(SUBJ&&location.hash.includes('/'))history.replaceState(null,'',qURL(null))}});
 
 $('m-p').onclick=()=>{opt.mode='p';saveLocal();renderHome()};
 $('m-v').onclick=()=>{opt.mode='v';saveLocal();renderHome()};
@@ -518,7 +528,7 @@ function pickSubj(){
 }
 /* 과목 열기 — lec 가 있으면 그 수업 기출(없으면 변형)부터 바로 */
 async function openSubj(s,lec){
-  if(SUBJ===s&&bank.items.length){if(lec)openLec(lec);else if(!$('quiz').hidden)back();return}
+  if(SUBJ===s&&bank.items.length){if(lec)openLec(lec);else if(!$('quiz').hidden)showHome();return}
   SUBJ=s;LS='knu1.quiz.'+s.key;if(ready(s))try{localStorage.setItem('knu1.quiz.last',s.key)}catch(e){}
   bank={lectures:[],items:[]};LEC={};gen=[];prog={};mark={};opt={mode:'p',year:'all',shuf:false,onlyNew:false};
   refP=refG=refM=null;loadLocal();pickSubj();$('quiz').hidden=true;$('home').hidden=false;
