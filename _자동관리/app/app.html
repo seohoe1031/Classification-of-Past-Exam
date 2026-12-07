@@ -637,6 +637,10 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
   dialog.pd{width:calc(100vw - 16px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 화면 오른쪽 위 「ver. 월일시」 — 앱(APP_VER)과 지금 화면 자료 중 더 최근 것 */
+header.top{position:relative}
+.appver{position:absolute; top:8px; right:0; font-size:11.5px; color:var(--muted); opacity:.85; font-variant-numeric:tabular-nums; white-space:nowrap}
+@media (max-width:640px){ .appver{top:1px; font-size:11.5px} }
 /* 자료 버전 「ver. 월일시」 (한국 시간, 파일이 마지막으로 바뀐 때) */
 .kver{display:inline-block; margin-left:6px; padding:0 6px; border:1px solid var(--rule); border-radius:999px; font-size:10.5px; font-weight:600; line-height:1.6; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; vertical-align:1px}
 .kver.new{border-color:currentColor; color:var(--teal,#1F7A6B)}
@@ -649,6 +653,7 @@ th[scope=row] .g-badge{margin-left:6px; font-size:11px; padding:0 7px}
       <h1>본과 1학년</h1>
     </div>
     <p class="today" id="todaySub"></p>
+    <span class="appver" id="appVer" hidden></span>
   </header>
 
   <nav class="tabs" aria-label="보기">
@@ -871,7 +876,30 @@ window.KVER=(function(){
   /* tag(경로 또는 경로 목록) → <span class="kver">ver. 120720</span> (여럿이면 가장 최근) */
   const tag=(ps,what)=>{ const v=newest(ps); return v?`<span class="kver${fresh(v)?' new':''}" title="${esc((what?what+' · ':'')+when(v)+' (한국 시간)에 마지막으로 바뀐 판')}">ver. ${show(v)}</span>`:''; };
   const label=ps=>{ const v=newest(ps); return v?'ver. '+show(v):''; };
-  return {raw, newest, show, when, tag, label};
+  /* 앱 본체 버전 — app.html 을 고치면 반영 시각(한국 시간 YYMMDDHH)으로 바꾼다(기출 풀이 앱의 VER 와 같은 규칙) */
+  const APP_VER='26120721';
+  const all=o=>Object.values(o||{});
+  const D={sem1:''};      /* 1학기 자료 목록 갱신 시각 (sem1d 가 넣어 줌) */
+  let cur='';
+  /* 화면마다 자료 버전: 기출·학습자료 = 그 탭 파일 중 가장 최근, 전사본 = 전사본 중 가장 최근, 1학기 자료 = 목록 갱신 시각 */
+  function content(view){
+    const G=(()=>{ try{ return window.GICHUL_LIVE||GICHUL; }catch(e){ return window.GICHUL_LIVE||{}; } })();
+    if(view==='gichul') return all(V()).sort().pop()||'';
+    if(view==='knuts') return newest((G.subjects||[]).flatMap(s=>(s.lectures||[]).flatMap(l=>l.tx||[])));
+    if(view==='sem1d') return D.sem1;
+    return '';
+  }
+  function paint(view){
+    if(view) cur=view;
+    const el=document.getElementById('appVer'); if(!el) return;
+    const c=content(cur), v=[APP_VER,c].filter(Boolean).sort().pop();
+    el.textContent='ver. '+show(v); el.hidden=false;
+    el.title=`앱 ver. ${show(APP_VER)} (${when(APP_VER)})`+(c?` · 이 화면 자료 ver. ${show(c)} (${when(c)})`:'')+' — 한국 시간 월일시';
+  }
+  /* '2026-11-24 16:10' → '26112416' */
+  const fromDate=t=>{ const m=String(t||'').match(/^20(\d\d)-(\d\d)-(\d\d)[ T](\d\d)/); return m?m.slice(1).join(''):''; };
+  const setSem1=t=>{ D.sem1=fromDate(t); if(cur==='sem1d') paint(); };
+  return {raw, newest, show, when, tag, label, paint, setSem1, APP_VER};
 })();
 
 /* ================= 강의계획서 데이터 ================= */
@@ -1753,6 +1781,7 @@ function select(id,push){
   VIEWS.forEach(v=>{ document.getElementById(`panel-${v}`).hidden = v!==id; });
   if(push) history.replaceState(null,"",`#${id}`);
   if(id==="knuts"&&window.KNUTS_RENDER) window.KNUTS_RENDER();
+  if(window.KVER) KVER.paint(id);     // 오른쪽 위 「ver.」
   if(LAST_VIEW&&!ONLY&&id!=="gichul"&&id!=="tools"&&id!=="knuts"){ LAST_VIEW[SEM1_VIEWS.includes(id)?1:2]=id; try{ localStorage.setItem("knu1.lastview",JSON.stringify(LAST_VIEW)); }catch(e){} }
   document.dispatchEvent(new CustomEvent("knu1:sem",{detail:SEM}));
   const hdr=document.querySelector("header.top"), top=hdr.offsetTop+hdr.offsetHeight;
@@ -4587,7 +4616,7 @@ window.D1=(function(){
     return r.json();
   }
   async function load(){
-    try{ M=await readList(); }
+    try{ M=await readList(); if(window.KVER) KVER.setSem1(M.updated); }
     catch(e){ M=e.status===404?{imports:[],subjects:{}}:null; if(!M){ $('#d1-results').innerHTML=`<div class="s1-empty"><strong>목록을 불러오지 못했어요</strong>${h(e.message)}</div>`; return; } }
     loaded=true;
     try{ const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/${enc(DL)}?t=${Date.now()}`); Z=r.ok?await r.json():null; }catch(e){ Z=null; }
