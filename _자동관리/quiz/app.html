@@ -189,7 +189,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120801';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120801」 */
+const VER='120802';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120802」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -476,14 +476,14 @@ function go(d){flushMemo();const n=queue.length;
 function showHome(){flushMemo();$('qresetDlg').classList.remove('on');$('quiz').hidden=true;$('home').hidden=false;renderHome()}
 /* 주소: 문제 화면은 #과목/수업, 홈은 #과목. 앱 안에서 문제를 열면 기록을 하나 쌓아(pushState) 브라우저 뒤로가기도 홈으로 온다.
    링크(#과목/01)로 바로 들어온 경우는 기록을 쌓지 않고, 나갈 때 주소에서 수업 번호만 지운다 — 새로고침하면 홈 */
-function qURL(lec){return location.pathname+location.search+'#'+encodeURIComponent(SUBJ.key)+(lec?'/'+lec:'')}
+function qURL(lec){return location.pathname+location.search+'#'+encodeURIComponent(SUBJ.key)+(lec?'/'+lec+'/'+encodeURIComponent(MD[opt.mode]):'')}
 function enterQ(lec){let cur='';try{cur=decodeURIComponent(location.hash.slice(1))}catch(e){}
   const inQ=!$('quiz').hidden,q=history.state&&history.state.q;
   if(!inQ&&!q&&cur.includes('/'))return history.replaceState(null,'',qURL(lec));   /* 링크로 들어옴 */
   if(inQ||q)history.replaceState(q?{q:1}:null,'',qURL(lec));else history.pushState({q:1},'',qURL(lec))}
 function back(){if(history.state&&history.state.q&&!$('quiz').hidden){history.back();return}
   showHome();if(SUBJ)history.replaceState(null,'',qURL(null))}
-window.addEventListener('popstate',()=>{if(!$('quiz').hidden&&!(history.state&&history.state.q)){showHome();if(SUBJ&&location.hash.includes('/'))history.replaceState(null,'',qURL(null))}});
+window.addEventListener('popstate',()=>{if(!$('quiz').hidden&&!location.hash.includes('/'))showHome()});   /* 수업이 든 주소는 hashchange → route 가 연다 */
 
 $('m-p').onclick=()=>{opt.mode='p';saveLocal();renderHome()};
 $('m-v').onclick=()=>{opt.mode='v';saveLocal();renderHome()};
@@ -527,27 +527,30 @@ function pickSubj(){
   document.querySelector('.qtop h1').textContent=(QF&&QF.title)||SUBJ.name+' 기출 풀이';$('qsub').textContent=SUBJ.desc||'';
 }
 /* 과목 열기 — lec 가 있으면 그 수업 기출(없으면 변형)부터 바로 */
-async function openSubj(s,lec){
-  if(SUBJ===s&&bank.items.length){if(lec)openLec(lec);else if(!$('quiz').hidden)showHome();return}
+async function openSubj(s,lec,md){
+  if(SUBJ===s&&bank.items.length){if(lec)openLec(lec,md);else if(!$('quiz').hidden)showHome();return}
   SUBJ=s;LS='knu1.quiz.'+s.key;if(ready(s))try{localStorage.setItem('knu1.quiz.last',s.key)}catch(e){}
   bank={lectures:[],items:[]};LEC={};gen=[];prog={};mark={};opt={mode:'p',year:'all',shuf:false,onlyNew:false};
   refP=refG=refM=null;loadLocal();pickSubj();$('quiz').hidden=true;$('home').hidden=false;
   const body=[$('m-p').parentElement,$('examBox'),$('years'),$('t-shuf').parentElement,$('sync')];
   if(!ready(s)){body.forEach(e=>e.hidden=true);$('lecs').innerHTML=`<p class="empty">${esc(s.name)}은(는) 아직 풀이 문제가 없어요.<br>준비되면 여기에 생깁니다. 위 과목 탭에서 다른 과목을 고를 수 있어요.</p>`;$('hero').innerHTML='';return}
   body.forEach(e=>e.hidden=false);$('lecs').innerHTML='<p class="empty">문제를 불러오는 중…</p>';
-  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=qfilter(d);bank.lectures.forEach(L=>LEC[L.id]=L);if(opt.mode==='p'&&!bank.items.some(i=>i.k==='p'))opt.mode='v';renderHome();if(lec)openLec(lec)}
+  try{const d=JSON.parse(await G(s.key+'/bank.json'));if(SUBJ!==s)return;bank=qfilter(d);bank.lectures.forEach(L=>LEC[L.id]=L);if(opt.mode==='p'&&!bank.items.some(i=>i.k==='p'))opt.mode='v';renderHome();if(lec)openLec(lec,md)}
   catch(e){$('lecs').innerHTML='<p class="empty">문제 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'}
   sync(s);
 }
-function openLec(id){id=String(id);id=(SUBJ.alias&&SUBJ.alias[id])||id;if(!LEC[id])return;
-  opt.mode=pool('p',id).length?'p':'v';saveLocal();start(id)}
+/* md: 주소 끝의 문제 종류(기출·변형·오답·스크랩). 없거나 그 종류에 문제가 없으면 기출 → 변형 순 */
+const MD={p:'기출',v:'변형',w:'오답',s:'스크랩'};
+function openLec(id,md){id=String(id);id=(SUBJ.alias&&SUBJ.alias[id])||id;if(!LEC[id])return;
+  const m=Object.keys(MD).find(k=>MD[k]===md);
+  opt.mode=m&&pool(m,id).length?m:pool('p',id).length?'p':'v';saveLocal();start(id)}
 function route(){
-  const [k,l]=decodeURIComponent(location.hash.slice(1)).split('/');
+  const [k,l,md]=decodeURIComponent(location.hash.slice(1)).split('/');
   let s=SUBJS.find(x=>x.key===k);
   if(!s){let t=null,last='';try{t=JSON.parse(localStorage.getItem('knu1.quiz.today')||'null');last=localStorage.getItem('knu1.quiz.last')||''}catch(e){}
     const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     s=(t&&t.d===iso&&SUBJS.find(x=>x.key===t.key))||SUBJS.find(x=>x.key===last&&ready(x))||SUBJS.find(ready)||SUBJS[0]}
-  openSubj(s,l||null);
+  openSubj(s,l||null,md||null);
 }
 $('homeLink').onclick=e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}};
 $('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ){history.replaceState(null,'',location.pathname+location.search+'#'+encodeURIComponent(s.key));openSubj(s)}}};
