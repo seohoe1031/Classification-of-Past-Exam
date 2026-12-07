@@ -3,6 +3,7 @@ usage: python3 _자동관리/tools/make_app_index.py            (저장소 맨 �
 .github/workflows/app-index.yml 이 main 에 올라올 때마다 돌린다.
 """
 import glob, json, os, re, subprocess, sys
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import build_lectures as BL  # noqa: E402  (safe, lname — 학습자료 폴더 이름 규칙)
@@ -11,6 +12,29 @@ import subjects as SJ  # noqa: E402  (과목 키 → 보이는 폴더 '01. 진�
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))   # 저장소 맨 위
 sha = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 date = subprocess.run(['git', 'log', '-1', '--format=%cs'], capture_output=True, text=True).stdout.strip()
+
+
+KST = timezone(timedelta(hours=9))
+
+
+def file_versions(roots):
+    """경로 → 그 파일이 마지막으로 바뀐 커밋 시각(한국 시간 'YYMMDDHH'). 앱이 「ver. MMDDHH」로 보여 준다(사용자 요청 2026-12-07).
+    커밋 기록 전체가 있어야 맞다 — app-index.yml 은 fetch-depth: 0 + filter: blob:none 으로 받는다.
+    기록이 잘린(shallow) 저장소에서는 잘린 곳 이전 파일이 잘린 커밋 시각으로 나온다."""
+    r = subprocess.run(['git', '-c', 'core.quotepath=false', 'log', '--format=%x01%ct', '--name-only',
+                        '--no-renames', 'HEAD', '--', *roots], capture_output=True, text=True)
+    ver, ts = {}, None
+    for line in r.stdout.splitlines():
+        if line.startswith('\x01'):
+            ts = datetime.fromtimestamp(int(line[1:]), KST).strftime('%y%m%d%H')
+        elif line and ts:
+            ver.setdefault(line, ts)        # git log 는 최근 커밋부터 → 처음 본 시각이 마지막 변경
+    return ver
+
+
+def note_files(d):
+    """올라와 있는 필기본 파일 (최근 연도 먼저)"""
+    return [f'{d}/필기본/{x}' for x in sorted(ls(f'{d}/필기본'), reverse=True) if re.match(r'필기본_\d{4}', x)]
 
 
 def jaryo_dir(subj, info):
@@ -121,6 +145,7 @@ for f in sorted(glob.glob('_자동관리/과목정보/*.json')):
             'mine': mine.get(lid, []),
             'stage': stage_of(f'학습자료/{SF}/{sdir}') if sdir and s else None,
             'notes': note_years(f'학습자료/{SF}/{sdir}') if sdir else [],
+            'nf': note_files(f'학습자료/{SF}/{sdir}') if sdir else [],
             'tx': tx_files(f'학습자료/{SF}/{sdir}') if sdir else [],
             'au': tx_audio(f'학습자료/{SF}/{sdir}') if sdir else [],
         })
@@ -137,8 +162,16 @@ for f in sorted(glob.glob('_자동관리/과목정보/*.json')):
         'whole_q': f'문제지/{SF}/{whole_q}' if whole_q else None,
         'whole_a': f'해설지/{SF}/{whole_a}' if whole_a else None,
     })
-res = {'repo': 'seohoe1031/Classification-of-Past-Exam', 'sha': sha, 'date': date, 'subjects': out}
+# 자료 버전: 앱에 나오는 파일마다 마지막으로 바뀐 시각 (v[경로] = 'YYMMDDHH', 한국 시간)
+allv = file_versions(['문제지', '해설지', '학습자료', '자료실'])
+shown = set()
+for S in out:
+    shown.update(p for p in (S['whole_q'], S['whole_a'], *S['mine_all']) if p)
+    for L in S['lectures']:
+        shown.update(p for p in (L['q'], L['a'], L['s'], L['pq'], L['pa'], L['one'], *L['mine'], *L['tx'], *L['nf']) if p)
+vers = {p: allv[p] for p in sorted(shown) if p in allv}
+res = {'repo': 'seohoe1031/Classification-of-Past-Exam', 'sha': sha, 'date': date, 'subjects': out, 'v': vers}
 os.makedirs('_자동관리/app', exist_ok=True)
 with open('_자동관리/app/gichul_index.json', 'w', encoding='utf8') as f:
     json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
-print('_자동관리/app/gichul_index.json', sum(len(s['lectures']) for s in out), '수업')
+print('_자동관리/app/gichul_index.json', sum(len(s['lectures']) for s in out), '수업,', f'버전 {len(vers)}/{len(shown)} 파일')

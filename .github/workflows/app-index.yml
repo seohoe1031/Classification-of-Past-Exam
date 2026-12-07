@@ -35,9 +35,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      # 자료 버전(ver.)은 파일마다 마지막으로 바뀐 커밋 시각이라 커밋 기록 전체가 필요하다. 파일 내용(blob)은 지금 것만 받아 가볍게.
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          filter: blob:none
 
       # 앞 워크플로(기출 자동 정리·Claude·전사본 자동 분류)가 아무것도 올리지 않았으면(매시간 확인만 하고 끝난 경우 등) 건너뛴다
       - name: 할 일이 있나
