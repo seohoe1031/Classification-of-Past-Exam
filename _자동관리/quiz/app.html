@@ -189,7 +189,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120804';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120804」 */
+const VER='120813';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120813」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -473,11 +473,14 @@ function go(d){flushMemo();const n=queue.length;
   if(d>0&&qi>=n-1){if(opt.mode==='p'&&pool('v',curLec).length){const t=stat(queue.map(byId).filter(Boolean));const lec=curLec;
       opt.mode='v';saveLocal();start(lec);toast(`기출 ${t.n}문항 중 ${t.ok}개 정답 — 이제 변형문제예요`);return}
     back();return}qi=Math.max(0,Math.min(n-1,qi+d));renderQ();window.scrollTo({top:0})}
-function showHome(){flushMemo();$('qresetDlg').classList.remove('on');$('quiz').hidden=true;$('home').hidden=false;renderHome()}
+function showHome(){flushMemo();savePos(null);$('qresetDlg').classList.remove('on');$('quiz').hidden=true;$('home').hidden=false;renderHome()}
 /* 주소: 문제 화면은 #과목/수업, 홈은 #과목. 앱 안에서 문제를 열면 기록을 하나 쌓아(pushState) 브라우저 뒤로가기도 홈으로 온다.
    링크(#과목/01)로 바로 들어온 경우는 기록을 쌓지 않고, 나갈 때 주소에서 수업 번호만 지운다 — 새로고침하면 홈 */
 function qURL(lec){return location.pathname+location.search+'#'+encodeURIComponent(SUBJ.key)+(lec?'/'+lec+'/'+encodeURIComponent(MD[opt.mode]):'')}
-function enterQ(lec){let cur='';try{cur=decodeURIComponent(location.hash.slice(1))}catch(e){}
+/* 보던 수업·종류를 따로 기억(knu1.quiz.pos) — 홈 화면 앱처럼 주소창이 없거나 다시 열 때 주소가 처음으로 돌아가도 이어서 열게. 홈으로 나가면 지운다 */
+const POS='knu1.quiz.pos';
+function savePos(lec){try{if(lec&&SUBJ)localStorage.setItem(POS,JSON.stringify({k:SUBJ.key,l:lec,m:MD[opt.mode],t:Date.now()}));else localStorage.removeItem(POS)}catch(e){}}
+function enterQ(lec){savePos(lec);let cur='';try{cur=decodeURIComponent(location.hash.slice(1))}catch(e){}
   const inQ=!$('quiz').hidden,q=history.state&&history.state.q;
   if(!inQ&&!q&&cur.includes('/'))return history.replaceState(null,'',qURL(lec));   /* 링크로 들어옴 */
   if(inQ||q)history.replaceState(q?{q:1}:null,'',qURL(lec));else history.pushState({q:1},'',qURL(lec))}
@@ -544,8 +547,15 @@ const MD={p:'기출',v:'변형',w:'오답',s:'스크랩'};
 function openLec(id,md){id=String(id);id=(SUBJ.alias&&SUBJ.alias[id])||id;if(!LEC[id])return;
   const m=Object.keys(MD).find(k=>MD[k]===md);
   opt.mode=m&&pool(m,id).length?m:pool('p',id).length?'p':'v';saveLocal();start(id)}
+let routed=false;
 function route(){
-  const [k,l,md]=decodeURIComponent(location.hash.slice(1)).split('/');
+  let [k,l,md]=decodeURIComponent(location.hash.slice(1)).split('/');
+  if(!routed&&!l){   /* 처음 열 때 주소에 수업이 없으면: 홈 화면 앱으로 열었거나 새로고침이면 보던 수업으로 */
+    let p=null,nav='';try{p=JSON.parse(localStorage.getItem(POS)||'null');nav=(performance.getEntriesByType('navigation')[0]||{}).type||''}catch(e){}
+    const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+    if(p&&p.l&&(app||nav==='reload')&&(!k||k===p.k)&&Date.now()-p.t<864e5){k=p.k;l=p.l;md=p.m}
+  }
+  routed=true;
   let s=SUBJS.find(x=>x.key===k);
   if(!s){let t=null,last='';try{t=JSON.parse(localStorage.getItem('knu1.quiz.today')||'null');last=localStorage.getItem('knu1.quiz.last')||''}catch(e){}
     const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
