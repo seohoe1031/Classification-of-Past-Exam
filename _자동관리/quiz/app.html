@@ -480,13 +480,18 @@ function qURL(lec){return location.pathname+location.search+'#'+encodeURICompone
 /* 보던 수업·종류를 따로 기억(knu1.quiz.pos) — 홈 화면 앱처럼 주소창이 없거나 다시 열 때 주소가 처음으로 돌아가도 이어서 열게. 홈으로 나가면 지운다 */
 const POS='knu1.quiz.pos';
 function savePos(lec){try{if(lec&&SUBJ)localStorage.setItem(POS,JSON.stringify({k:SUBJ.key,l:lec,m:MD[opt.mode],t:Date.now()}));else localStorage.removeItem(POS)}catch(e){}}
-function enterQ(lec){savePos(lec);let cur='';try{cur=decodeURIComponent(location.hash.slice(1))}catch(e){}
-  const inQ=!$('quiz').hidden,q=history.state&&history.state.q;
-  if(!inQ&&!q&&cur.includes('/'))return history.replaceState(null,'',qURL(lec));   /* 링크로 들어옴 */
-  if(inQ||q)history.replaceState(q?{q:1}:null,'',qURL(lec));else history.pushState({q:1},'',qURL(lec))}
-function back(){if(history.state&&history.state.q&&!$('quiz').hidden){history.back();return}
-  showHome();if(SUBJ)history.replaceState(null,'',qURL(null))}
-window.addEventListener('popstate',()=>{if(!$('quiz').hidden&&!location.hash.includes('/'))showHome()});   /* 수업이 든 주소는 hashchange → route 가 연다 */
+/* 주소 바꾸기는 history.replaceState 대신 location.replace / location.hash 로 — 아이패드 사파리는 replaceState 로 바꾼 주소를 주소창에 안 보여 주는 일이 있다.
+   앱이 바꾼 주소로 생긴 hashchange 는 route 가 건너뛴다(selfH). pushed: 앱 안에서 문제를 열며 기록을 하나 쌓았는지 */
+const selfH=new Set();let pushed=false;
+const dh=h=>{try{return decodeURIComponent(String(h).replace(/^#/,''))}catch(e){return String(h)}};
+function setURL(u,push){const h=u.slice(u.indexOf('#'));if(dh(location.hash)===dh(h))return;selfH.add(dh(h));
+  if(push){pushed=true;location.hash=h}else location.replace(u)}
+function enterQ(lec){savePos(lec);const cur=dh(location.hash),inQ=!$('quiz').hidden;
+  if(!inQ&&!pushed&&cur.includes('/'))return setURL(qURL(lec));   /* 링크로 들어옴 */
+  setURL(qURL(lec),!(inQ||pushed))}
+function back(){if(pushed&&!$('quiz').hidden){history.back();return}
+  showHome();if(SUBJ)setURL(qURL(null))}
+window.addEventListener('popstate',()=>{if(!location.hash.includes('/')){pushed=false;if(!$('quiz').hidden)showHome()}});   /* 수업이 든 주소는 hashchange → route 가 연다 */
 
 $('m-p').onclick=()=>{opt.mode='p';saveLocal();renderHome()};
 $('m-v').onclick=()=>{opt.mode='v';saveLocal();renderHome()};
@@ -549,6 +554,8 @@ function openLec(id,md){id=String(id);id=(SUBJ.alias&&SUBJ.alias[id])||id;if(!LE
   opt.mode=m&&pool(m,id).length?m:pool('p',id).length?'p':'v';saveLocal();start(id)}
 let routed=false;
 function route(){
+  if(selfH.delete(dh(location.hash)))return;   /* 앱이 바꾼 주소 */
+  selfH.clear();
   let [k,l,md]=decodeURIComponent(location.hash.slice(1)).split('/');
   if(!routed&&!l){   /* 처음 열 때 주소에 수업이 없으면: 홈 화면 앱으로 열었거나 새로고침이면 보던 수업으로 */
     let p=null,nav='';try{p=JSON.parse(localStorage.getItem(POS)||'null');nav=(performance.getEntriesByType('navigation')[0]||{}).type||''}catch(e){}
@@ -563,7 +570,7 @@ function route(){
   openSubj(s,l||null,md||null);
 }
 $('homeLink').onclick=e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}};
-$('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ){history.replaceState(null,'',location.pathname+location.search+'#'+encodeURIComponent(s.key));openSubj(s)}}};
+$('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ){setURL(location.pathname+location.search+'#'+encodeURIComponent(s.key));openSubj(s)}}};
 window.addEventListener('hashchange',route);
 if(QF)$('homeLink').style.display='none';
 G('index.json').then(t=>{SUBJS=JSON.parse(t);if(QF)SUBJS=SUBJS.filter(s=>s.key===QF.subj).map(s=>Object.assign({},s,QF.desc?{desc:QF.desc}:{}));route()})
