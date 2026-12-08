@@ -14,7 +14,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "증상 1은 알코올·진정제 금단, 증상 2는 아편계 금단이다. naloxone은 작용 시간이 짧은 주사용 아편 길항제로 과량 복용 해독에 쓰며, 갈망 감소에는 쓰지 않는다(경구 naltrexone을 쓴다). 그래서 3번이 틀렸다. 벤조디아제핀은 알코올 금단, buprenorphine은 아편 금단 치료에 쓰고, 아편 금단 기전은 adenylyl cyclase 활성 증강이다."
   },
   "2": {
    "answer": [
@@ -113,7 +113,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "니코틴(α4β2 수용체 활성), 아편계(μ 수용체 활성), 대마(CB1 수용체 활성)는 모두 VTA의 GABA 중간뉴런을 억제하거나 도파민 신경을 직접 자극해 도파민을 늘린다. GABA 중간뉴런이 활성화되면 오히려 도파민 신경이 억제된다."
   },
   "13": {
    "answer": [
@@ -168,7 +168,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "clonidine은 아편계 금단의 교감신경 과활성 증상을 줄이고(①), methadone은 μ 아편 수용체(G단백 결합 수용체)에 결합한다(③). varenicline은 니코틴 수용체 '부분' 효능제이고, naloxone은 간 초회 통과로 경구 생체이용률이 매우 낮아 주사로 쓴다."
   },
   "19": {
    "answer": [
@@ -393,7 +393,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "5개월간 우울감, 흥미 상실, 불면, 식욕·체중 감소, 죽음에 대한 생각이 있는 주요우울장애다. 어린 시절(특히 11세 이전) 부모의 사망·상실은 주요우울장애의 위험 인자다. 첫 삽화는 뚜렷한 스트레스 뒤에 오는 경우가 많고, 부정적 인지 3요소는 자신·세상·'미래'에 대한 것이다. 자살 사고가 있으면 자살 위험이 높고, 재발이 흔하다(첫 삽화 후 50% 이상)."
   },
   "44": {
    "answer": [
@@ -411,7 +411,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "발표 같은 수행 상황에만 국한된 수행 불안(사회불안)에는 발표 30분~2시간 전 propranolol(β 차단제)을 먹으면 떨림, 두근거림 같은 자율신경 증상이 줄어든다. fluoxetine(SSRI)은 효과가 나타나기까지 몇 주가 걸리고, buspirone도 수일~수주가 걸린다."
   },
   "46": {
    "answer": [
@@ -447,7 +447,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "기차, 버스·비행기(대중교통), 붐비는 시장, 극장·지하상가(닫힌 공간) 등 여러 상황을 두려워하고 피하므로 광장공포증이다(DSM-5: 대중교통, 열린 공간, 닫힌 공간, 줄 서기·군중, 집 밖 혼자 있기 중 2개 이상). 한 가지 대상·상황만이면 특정공포증이다."
   },
   "50": {
    "answer": [
@@ -465,7 +465,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "과다수면, 체중 증가, 기분의 반응성(친구와 놀 때 나아짐)은 비전형 양상 우울증이다. 젊은 나이에 시작하고 계절과 무관하게 반복되는 비전형 우울은 이후 양극성장애로 진단이 바뀔 가능성이 높다. 비전형 양상은 거절 민감성이 크고, 저녁(오후)에 악화되는 경향이 있다(멜랑콜리아는 아침에 악화, 기분 반응성 없음)."
   },
   "52": {
    "answer": [
@@ -492,7 +492,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "예상치 못한 공황발작이 반복되고 또 올까 봐 걱정하며 생활이 힘든(예기불안) 공황장애다. 1차 약물은 SSRI(paroxetine)다. propranolol은 수행 불안, naltrexone은 알코올·아편 의존, valproate는 양극성장애 약이다."
   },
   "55": {
    "answer": [
@@ -510,7 +510,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "출산 2주 뒤 생긴 심한 우울 삽화로 주산기 발병 주요우울장애다. 산후 우울(특히 정신병적 양상 동반)은 양극성장애 가족력이 높고 이후 양극성으로 진단되는 경우가 많다. DSM-5에서는 임신 중 또는 출산 후 4주 이내 발병이면 주산기 발병으로 보며, 절반 정도는 임신 중에 이미 시작한다. 다음 출산 때 재발 위험도 높다."
   },
   "57": {
    "answer": [
@@ -564,7 +564,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "공포 대상(비둘기)을 사진 → 동영상 → 실제(멀리서 점점 가까이) 순으로 약한 자극부터 단계적으로 노출해 익숙해지게 하는 것은 체계적 탈감작이다(이완훈련과 불안 위계를 함께 쓴다). 홍수법은 처음부터 가장 강한 자극에 오래 노출한다."
   },
   "63": {
    "answer": [
@@ -636,7 +636,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "한 달간 먹던 약을 끊은 뒤 불안, 두근거림, 발한, 불면, 이명, 지각 이상(화끈거림) 같은 금단 증상이 생겼으므로 벤조디아제핀(alprazolam) 금단이다. 위장약에 섞여 처방된 경우가 많고, 반감기가 짧은 alprazolam은 금단이 특히 심하다. 나머지는 위장약이다."
   },
   "71": {
    "answer": [
@@ -664,7 +664,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "약을 끊은 뒤 정신병 증상이 악화되어 어떤 말로도 막을 수 없는 매우 위험한 자해를 반복한다. 생명이 위급하고 빠른 효과가 필요하므로 전기경련치료(ECT)를 우선한다. ECT는 심한 자살·자해 위험, 긴장증, 식음 전폐처럼 기다릴 수 없는 상황의 1차 선택이다. 경구 고용량 약물이나 장기지속형 주사제는 효과가 늦다."
   },
   "74": {
    "answer": [
@@ -682,7 +682,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "술을 마시면 잠이 잘 오고 어울릴 때 편해지는 '좋은 결과'를 얻으려고 계속 마시는 것은 긍정적 강화(positive reinforcement)다. 반대로 마시지 않을 때의 불쾌함(금단, 허전함)을 없애려고 마시면 부정적 강화다."
   },
   "76": {
    "answer": [
@@ -709,7 +709,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "금단이 안정된 뒤 금주를 유지하는 약이 필요하다. 간 기능 수치가 정상이므로 갈망과 음주의 보상 효과를 줄이는 naltrexone(μ 아편 수용체 길항제)을 쓸 수 있다. 간 기능이 나쁘면 acamprosate를 쓴다. 벤조디아제핀(lorazepam, rivotril)은 금단 시기에만 짧게 쓴다."
   },
   "79": {
    "answer": [
@@ -718,7 +718,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "두 가지 이상 항정신병약물(aripiprazole, olanzapine, risperidone+amisulpride)을 충분히 써도 반응하지 않은 치료저항성 조현병이고, 반복된 자살 시도가 있다. clozapine은 치료저항성 조현병에 유일하게 효과가 입증된 약이며 자살 위험도 줄인다(무과립구증 때문에 정기 혈액검사 필요)."
   },
   "80": {
    "answer": [
@@ -727,7 +727,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "만성 음주와 영양 결핍 후 의식 혼란, 비틀거림(운동실조), 안구진탕은 베르니케 뇌병증이다. 가장 먼저 고용량 thiamine을 투여한다. thiamine 없이 포도당을 먼저 주면 증상을 악화시킬 수 있다."
   },
   "81": {
    "answer": [
@@ -754,7 +754,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "음주가 문제라고 인정하고 금주하겠다고 말하며 대체 취미를 찾고 구체적 치료 계획을 원하므로 준비 단계다. 실제로 금주를 시작했으면 행동 실천 단계, 6개월 이상 유지하면 유지 단계다."
   },
   "84": {
    "answer": [
@@ -781,7 +781,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "공황장애로 오래 먹던 약을 줄인 뒤 며칠 만에 불안, 불면, 초조, 안절부절못함이 생겼다면 벤조디아제핀(lorazepam) 금단·반동 증상을 먼저 생각한다. 그래서 벤조디아제핀은 천천히(2–4주마다 10–25%씩) 줄인다."
   },
   "87": {
    "answer": [
@@ -818,7 +818,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "varenicline은 뇌의 α4β2 니코틴 수용체에 결합하는 부분 효능제로, 금단·흡연 욕구를 줄이고 흡연의 보상 효과를 막는다. 가장 효과적인 금연 약물이다. bupropion은 도파민·노르에피네프린 재흡수 억제제다."
   },
   "91": {
    "answer": [

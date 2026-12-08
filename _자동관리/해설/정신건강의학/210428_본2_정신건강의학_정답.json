@@ -68,7 +68,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "buprenorphine은 μ 아편 수용체 부분 효능제로 아편계 금단 증상과 갈망을 줄인다(대체요법). clonidine은 α2 '효능제', 벤조디아제핀은 GABA-A 증강제, varenicline은 니코틴 수용체 '부분 효능제', naltrexone은 μ 아편 수용체 길항제다."
   },
   "8": {
    "answer": [
@@ -113,7 +113,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "니코틴은 VTA 도파민 신경의 α4β2 니코틴 수용체를 자극해 도파민을 분비시킨다. 이 수용체를 막으면(varenicline의 부분 효능·차단 효과) 보상회로 흥분이 억제된다. μ 아편 수용체와 CB1 수용체 활성화는 GABA 중간뉴런을 억제해 오히려 도파민 신경을 흥분시킨다."
   },
   "13": {
    "answer": [
@@ -167,7 +167,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "증상 1(떨림, 불면, 빈맥, 경련, 섬망)은 알코올·진정제 금단, 증상 2(하품, 동공 확대, 털 세움, 설사)는 아편계 금단이다. 알코올 금단은 GABA-A·NMDA 수용체 같은 이온 통로 구성 변화로 생기고, 단가아민 운반체 수 변화는 정신자극제와 관련된다. 그래서 4번이 틀렸다. 아편계 금단은 cAMP(adenylyl cyclase) 상향 조절이 기전이다."
   },
   "19": {
    "answer": [
@@ -573,7 +573,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "만성 음주자의 의식 혼란(지남력 저하, 계산 장애), 안구진탕·복시(안근 마비), 넓은 보폭의 운동실조는 베르니케 뇌병증의 3징후다. thiamine(비타민 B1) 결핍이 원인이다. 코르사코프 증후군은 그 뒤에 남는 최근 기억 장애·작화증이다."
   },
   "64": {
    "answer": [
@@ -582,7 +582,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "베르니케 뇌병증에 섬망·흥분이 동반되어 경구 투여가 어려우면 haloperidol을 근주해 행동을 조절할 수 있다(근본 치료는 thiamine). 수면제·벤조디아제핀은 의식 혼란을 악화시킬 수 있고, chlorpromazine은 항콜린·저혈압 작용 때문에 피한다. 정신과 약물은 근본 해결책이 아니다."
   },
   "65": {
    "answer": [
@@ -636,7 +636,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "술을 마시지 않을 때의 불쾌한 상태(허전함, 불안)를 없애려고 계속 마시는 것은 부정적 강화(negative reinforcement)다. 불쾌한 자극이 제거되면서 행동이 강화된다. 즐거움·이완을 얻으려고 마시는 것은 긍정적 강화다."
   },
   "71": {
    "answer": [
@@ -654,7 +654,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "금단이 안정된 뒤 금주를 유지하는 약이 필요하다. AST/ALT가 크게 높은 만성 간질환이 있으므로 간 독성 우려가 있는 naltrexone보다, 간 대사 없이 신장으로 배설되는 acamprosate가 적절하다."
   },
   "73": {
    "answer": [
@@ -681,7 +681,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "만성 음주와 영양 결핍 후 의식 혼란, 비틀거림(운동실조), 안구진탕은 베르니케 뇌병증이다. 가장 먼저 고용량 thiamine을 투여한다. thiamine 없이 포도당을 먼저 주면 증상을 악화시킬 수 있다."
   },
   "76": {
    "answer": [
@@ -699,7 +699,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "음주가 문제라고 생각하지 않고 아내의 권유로 왔을 뿐이므로 전인식(숙고 전) 단계다. 이 단계에서는 음주 문제에 대한 정보 제공과 공감으로 문제를 인식하도록 돕는다."
   },
   "78": {
    "answer": [
@@ -708,7 +708,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "술을 끊은 지 2–3일 뒤 생긴 심한 초조, 환시, 지남력 장애, 의식 변화는 알코올 금단 섬망(진전섬망)이다. 1차 치료는 벤조디아제핀(lorazepam 등)이며, 항정신병약물은 경련 역치를 낮추므로 보조로만 쓴다. thiamine도 함께 준다."
   },
   "79": {
    "answer": [
@@ -726,7 +726,7 @@
    "answer_by": "원본",
    "answer_text": "",
    "source_note": "",
-   "explanation": ""
+   "explanation": "금연에 쓰는 항우울제는 bupropion으로, 보상과 관련된 도파민과 노르에피네프린의 재흡수를 억제해 흡연 욕구와 금단 증상을 줄인다. 경련 위험이 있어 경련 질환·섭식장애 환자에게는 금기다. varenicline은 항우울제가 아니라 니코틴 수용체 부분 효능제다."
   },
   "81": {
    "answer": [
