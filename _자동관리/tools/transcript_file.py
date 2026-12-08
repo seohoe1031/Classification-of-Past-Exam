@@ -52,6 +52,28 @@ def lec_dir(key, lid, name):
     return ROOT / '학습자료' / S.folder(key) / f'{lid}_{s}'
 
 
+_LECS = {}
+
+
+def lec_target(hit):
+    """수업 → (실제로 넣을 학습자료 폴더, 파일 이름 꼬리).
+    폴더 이름은 show_name 을 따른다(예: 25 「신체증상 및 관련장애」 → 25_신체질환에 동반되는 정신질환).
+    merged_into 인 수업(예: 27 불안장애2 → 26 「불안장애1·2」)은 합친 수업 폴더에 넣고
+    이름 끝에 _<수업명> 을 붙인다(전사본_2026-12-08_불안장애2.srt)."""
+    key, lid, name = hit
+    if key not in _LECS:
+        f = INFO / f'{key}.json'
+        data = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
+        _LECS[key] = {str(x.get('id')): x for x in data.get('lectures', [])}
+    lecs = _LECS[key]
+    me, tail = lecs.get(str(lid)) or {}, ''
+    to = me.get('merged_into')
+    if to and str(to) in lecs:
+        tail = '_' + re.sub(r'\s+', '', name)
+        lid, me = to, lecs[str(to)]
+    return lec_dir(key, lid, me.get('show_name') or me.get('name') or name), tail
+
+
 def norm(t):
     """비교용: 공백·기호 빼고 한글 정규화"""
     t = unicodedata.normalize('NFC', str(t or ''))
@@ -137,7 +159,7 @@ def load_docs(lec_table):
             keywords[(f.stem, lec.get('id'))] = ' '.join(lec.get('keywords') or []) + ' ' + (lec.get('memo') or '')
     for key, lid, name in set(lec_table.values()):
         try:
-            d = lec_dir(key, lid, name)
+            d = lec_target((key, lid, name))[0]
         except Exception:
             continue
         parts = [keywords.get((key, lid), '')]
@@ -626,7 +648,7 @@ def main(dry=False):
         stem = f'전사본_{year}-{day[0]:02d}-{day[1]:02d}'
         if day not in taken:   # 그날 녹음이 이미 들어간 수업(앞서 올린 것)도 '이미 있음'으로 친다
             taken[day] = [h for h in today
-                          if list((lec_dir(h[0], h[1], h[2]) / '전사본').glob(stem + '*.srt'))]
+                          if list((lec_target(h)[0] / '전사본').glob(stem + lec_target(h)[1] + '*.srt'))]
         done = taken[day]
 
         plan, bad = [], None
@@ -672,8 +694,9 @@ def main(dry=False):
 
         for hit, start, stop, note in plan:
             subj_key, lec_id, lec_name = hit
-            dest = lec_dir(subj_key, lec_id, lec_name) / '전사본'
-            out = free_name(dest, stem, used)
+            folder_to, tail = lec_target(hit)
+            dest = folder_to / '전사본'
+            out = free_name(dest, stem + tail, used)
             moved.append((folder.name, out.relative_to(ROOT), note))
             if not dry:
                 dest.mkdir(parents=True, exist_ok=True)
