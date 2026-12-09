@@ -162,7 +162,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
     <p class="note" id="sync">이 기기에 저장됨</p>
     <div class="list" id="lecs"></div>
     <div class="foot">
-      정답은 각 연도 정답본(파란 표시) 기준이고, 해설은 정답본 해설과 수업 학습자료를 바탕으로 정리했습니다. 변형문제는 시험에 나온 형태를 바꿔 만든 연습용입니다.
+      정답은 각 연도 정답본(파란 표시) 기준이고, 해설은 정답본 해설과 수업 학습자료를 바탕으로 정리했습니다. 변형문제는 수업 내용과 기출 경향을 바탕으로 새로 만든 연습용입니다(기출을 그대로 옮긴 문제는 없습니다).
       <br><button id="reset">풀이 기록 초기화</button>
       <div class="dlg" id="resetDlg">모든 풀이 기록을 지울까요? (AI로 만든 문제는 남습니다)
         <div class="row"><button class="qb" id="resetYes" style="background:var(--sa)">지우기</button><button class="qb ghost" id="resetNo">취소</button></div></div>
@@ -192,7 +192,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120910';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120910」 */
+const VER='120915';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120915」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
