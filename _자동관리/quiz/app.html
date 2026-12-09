@@ -76,6 +76,7 @@ h2.sec{font-size:15px;margin:18px 0 4px}
 .qbar .wrap{display:flex;gap:10px;align-items:center;padding-top:8px;padding-bottom:8px}
 .qbar .ttl{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qbar .ix{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;white-space:nowrap}
+.swap{border:1px solid var(--vi);background:var(--card);color:var(--vi);border-radius:10px;min-height:44px;padding:0 12px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
 .icon{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;min-height:44px;font-size:18px}
 .prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;background:var(--vi);transition:width .2s}
 details.key{margin:14px 0 0;background:var(--vis);border-radius:12px;padding:10px 14px;font-size:14px}
@@ -173,6 +174,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
   <div class="qbar"><div class="wrap">
     <button class="icon" id="back" aria-label="목록으로">←</button>
     <div class="ttl" id="qttl"></div><div class="ix" id="qix"></div>
+    <button class="swap" id="qswap" hidden></button>
     <button class="icon" id="qreset" aria-label="이 목록 기록 초기화" title="기록 초기화">↺</button>
   </div><div class="prog"><i id="qprog"></i></div></div>
   <div class="wrap"><div class="dlg" id="qresetDlg"><span id="qresetTxt"></span><div class="row"><button class="qb" id="qresetYes" style="background:var(--sa)">초기화</button><button class="qb ghost" id="qresetNo">취소</button></div></div></div>
@@ -190,7 +192,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120909';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120909」 */
+const VER='120910';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120910」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -268,6 +270,11 @@ function renderHome(){
   $('lecs').innerHTML=aiBox+sNote+(rows||(opt.mode==='v'?'<p class="empty">아직 변형문제가 없어요.<br>추가되면 여기에 수업별로 생깁니다.</p>':opt.mode==='s'?'<p class="empty">아직 스크랩한 문제가 없습니다.<br>문제 아래 ☆ 스크랩을 누르거나 메모를 남기면 여기에 모입니다.</p>':'<p class="empty">아직 틀린 문제가 없습니다.</p>'));
 }
 
+const QPOS={};   /* 기출↔변형 전환 때 수업·종류별로 보던 문제 위치 기억(이번 실행 동안) */
+function swapMode(){if(!curLec||examY||!(opt.mode==='p'||opt.mode==='v'))return;
+  QPOS[opt.mode+curLec]=queue[qi];const to=opt.mode==='p'?'v':'p';if(!pool(to,curLec).length)return;
+  opt.mode=to;saveLocal();start(curLec);const k=queue.indexOf(QPOS[to+curLec]);if(k>0){qi=k;renderQ()}
+  toast(to==='v'?'변형문제로 바꿨어요':'기출로 바꿨어요')}
 function start(lec){
   curLec=lec;examY=null;let list=pool(opt.mode,lec);
   if(opt.onlyNew&&opt.mode!=='w'&&opt.mode!=='s')list=list.filter(it=>!done(it.id));
@@ -291,6 +298,8 @@ function startExam(y,resume){
 function byId(id){return all().find(i=>i.id===id)}
 function renderQ(){
   picked=new Set();const m=$('qmain');const n=queue.length;
+  {const to=opt.mode==='p'?'v':'p',ok=!!curLec&&!examY&&(opt.mode==='p'||opt.mode==='v')&&pool(to,curLec).length>0;
+   $('qswap').hidden=!ok;if(ok)$('qswap').textContent=to==='v'?'변형으로 ⇄':'기출로 ⇄'}
   $('qix').textContent=n?(examY?`${byId(queue[qi]).n}번 / ${n}`:`${Math.min(qi+1,n)} / ${n}`):'';$('qprog').style.width=n?((qi+1)/n*100)+'%':'0';
   $('prev').disabled=qi<=0;$('next').textContent=qi>=n-1?(opt.mode==='p'&&pool('v',curLec).length?'변형문제로 →':'목록으로'):'다음';
   const keyBox=examY?`<div class="jump"><label for="jumpN">번호로 이동</label><input id="jumpN" type="number" inputmode="numeric" min="1" max="${n}" placeholder="1–${n}"><button class="qb ghost" id="jumpGo" style="min-height:42px;padding:8px 14px">이동</button></div>`
@@ -505,7 +514,7 @@ $('t-new').onclick=()=>{opt.onlyNew=!opt.onlyNew;saveLocal();renderHome()};
 $('go-all').onclick=()=>start(null);
 $('exam').onclick=e=>{const b=e.target.closest('[data-ey]');if(b)startExam(b.dataset.ey,true)};
 $('lecs').onclick=e=>{const b=e.target.closest('[data-l]');if(b)start(b.dataset.l)};
-$('back').onclick=back;
+$('back').onclick=back;$('qswap').onclick=swapMode;
 $('qreset').onclick=()=>{const n=queue.filter(done).length;$('qresetTxt').textContent=n?`지금 보고 있는 목록(${$('qttl').textContent})의 풀이 기록 ${n}개를 지우고 처음부터 다시 풀까요?`:'이 목록에는 지울 풀이 기록이 없습니다.';$('qresetYes').hidden=!n;$('qresetDlg').classList.add('on')};
 $('qresetNo').onclick=()=>$('qresetDlg').classList.remove('on');
 $('qresetYes').onclick=()=>{const now=Date.now();for(const id of queue)if(prog[id])prog[id]={t:now};persist();$('qresetDlg').classList.remove('on');qi=0;renderQ();window.scrollTo({top:0});toast('이 목록의 기록을 지웠습니다')};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
