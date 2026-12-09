@@ -131,6 +131,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 .memo textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
 .memo .note{margin:4px 0 0}
 .lec .star{color:var(--sa);font-weight:700}
+.term{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:16px 4px 8px;border-bottom:2px solid var(--vi)}.term b{font-size:16px;color:var(--vi)}.term .pr{font-size:12px;color:var(--mut)}.term .qb{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap}
 .mtxt{font-size:13px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:700px){.imgs.two{grid-template-columns:1fr 1fr}}
@@ -192,7 +193,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120915';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120915」 */
+const VER='120916';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120916」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -259,12 +260,12 @@ function renderHome(){
   $('t-shuf').setAttribute('aria-pressed',opt.shuf);$('t-new').setAttribute('aria-pressed',opt.onlyNew);
   const A=all(),s=stat(A),past=A.filter(i=>i.k==='p').length,vars=A.length-past,wrong=A.filter(i=>prog[i.id]&&prog[i.id].c===0).length,nS=A.filter(i=>marked(i.id)).length;
   $('hero').innerHTML=`<div><b>${past}</b><span>기출</span></div><div><b>${vars}</b><span>변형${gen.length?` (AI ${gen.length})`:''}</span></div><div><b>${s.ok+s.bad}</b><span>푼 문제</span></div><div><b>${s.ok+s.bad?Math.round(s.ok/(s.ok+s.bad)*100):0}%</b><span>정답률</span></div><div><b>${wrong}</b><span>오답</span></div><div><b>${nS}</b><span>스크랩</span></div>`;
-  const rows=bank.lectures.map(L=>{const list=pool(opt.mode,L.id);const t=stat(list);
+  const rows=termWrap(L=>{const list=pool(opt.mode,L.id);const t=stat(list);
     if((opt.mode==='w'||opt.mode==='s'||(opt.mode==='v'&&noV))&&!list.length)return'';
     const w=t.n?t.ok/t.n*100:0,r=t.n?t.bad/t.n*100:0;
     const sv=t.ok+t.bad,pc=sv?Math.round(t.ok/sv*100):0;
     const ct=opt.mode==='w'?`오답 ${t.n}`:opt.mode==='s'?`<span class="star">★ ${t.n}</span>`:`${sv}/${t.n}`+(sv?`<br><b class="acc ${pc>=80?'hi':pc<60?'lo':''}" title="푼 ${sv}문제 중 ${t.ok}개 정답">정답률 ${pc}%</b>`:'');
-    return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${(SUBJ.dropped||[]).includes(L.id)?`<s title="올해(2026) 시간표에 없는 수업">${esc(L.t)}</s>`:esc(L.t)}</span>${(SUBJ.noexam||[]).includes(L.id)?` <span class="nx" title="${esc((SUBJ.noexam_memo||{})[L.id]||'올해 시험에 나오지 않는 수업')}">미출제</span>`:''} <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`}).join('');
+    return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${(SUBJ.dropped||[]).includes(L.id)?`<s title="올해(2026) 시간표에 없는 수업">${esc(L.t)}</s>`:esc(L.t)}</span>${(SUBJ.noexam||[]).includes(L.id)?` <span class="nx" title="${esc((SUBJ.noexam_memo||{})[L.id]||'올해 시험에 나오지 않는 수업')}">미출제</span>`:''} <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`});
   const aiBox=opt.mode==='v'&&window.APP&&SUBJ.ai&&ART_URL?`<div class="gen" style="margin-top:0"><h3>AI로 변형문제 만들기</h3><p class="note">내 Claude 계정으로 수업별 변형문제를 만들어 풀 수 있어요(claude.ai 로그인 필요, 만든 문제는 내 계정에만 저장).</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`:'';
   const sNote=opt.mode==='s'&&rows?'<p class="note" style="margin:0 0 6px">☆ 스크랩했거나 메모를 남긴 문제만 모았습니다. 수업을 누르면 그 문제들만 풀어요.</p>':'';
   $('lecs').innerHTML=aiBox+sNote+(rows||(opt.mode==='v'?'<p class="empty">아직 변형문제가 없어요.<br>추가되면 여기에 수업별로 생깁니다.</p>':opt.mode==='s'?'<p class="empty">아직 스크랩한 문제가 없습니다.<br>문제 아래 ☆ 스크랩을 누르거나 메모를 남기면 여기에 모입니다.</p>':'<p class="empty">아직 틀린 문제가 없습니다.</p>'));
@@ -275,6 +276,22 @@ function swapMode(){if(!curLec||examY||!(opt.mode==='p'||opt.mode==='v'))return;
   QPOS[opt.mode+curLec]=queue[qi];const to=opt.mode==='p'?'v':'p';if(!pool(to,curLec).length)return;
   opt.mode=to;saveLocal();start(curLec);const k=queue.indexOf(QPOS[to+curLec]);if(k>0){qi=k;renderQ()}
   toast(to==='v'?'변형문제로 바꿨어요':'기출로 바꿨어요')}
+/* 시험 범위(1차·2차) — index.json 의 terms:[{t,to}] (to = 그 범위 마지막 수업 번호, 마지막 범위는 to 없음) */
+function termOf(id){const T=SUBJ.terms||[];for(let i=0;i<T.length;i++)if(!T[i].to||id<=T[i].to)return i;return T.length-1}
+function termWrap(f){const T=SUBJ.terms||[];const out=bank.lectures.map(L=>[L,f(L)]);
+  if(!T.length)return out.map(x=>x[1]).join('');
+  return T.map((tm,i)=>{const ls=out.filter(([L])=>termOf(L.id)===i);const h=ls.map(x=>x[1]).join('');if(!h)return'';
+    const list=pool(opt.mode,null).filter(it=>termOf(it.l)===i),t=stat(list),sv=t.ok+t.bad;
+    const a=ls[0][0].id,b=ls[ls.length-1][0].id;
+    return`<div class="term"><span><b>${esc(tm.t)}</b> <span class="pr">${a}–${b} · ${opt.mode==='w'?`오답 ${t.n}`:opt.mode==='s'?`★ ${t.n}`:`${sv}/${t.n} 풀이${sv?` · 정답률 ${Math.round(t.ok/sv*100)}%`:''}`}</span></span>${t.n?`<button class="qb ghost" data-term="${i}">${esc(tm.t)} 범위 풀기</button>`:''}</div>`+h}).join('')}
+function startTerm(i){const tm=(SUBJ.terms||[])[i];if(!tm)return;
+  curLec=null;examY=null;let list=pool(opt.mode,null).filter(it=>termOf(it.l)===i);
+  if(opt.onlyNew&&opt.mode!=='w'&&opt.mode!=='s')list=list.filter(it=>!done(it.id));
+  if(opt.shuf){list=list.slice();for(let k=list.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[list[k],list[j]]=[list[j],list[k]]}}
+  queue=list.map(x=>x.id);qi=0;
+  $('qttl').textContent=`${{p:'기출',v:'변형',w:'오답',s:'스크랩'}[opt.mode]} · ${tm.t} 범위`;
+  enterQ(null);$('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ();
+}
 function start(lec){
   curLec=lec;examY=null;let list=pool(opt.mode,lec);
   if(opt.onlyNew&&opt.mode!=='w'&&opt.mode!=='s')list=list.filter(it=>!done(it.id));
@@ -513,7 +530,7 @@ $('t-shuf').onclick=()=>{opt.shuf=!opt.shuf;saveLocal();renderHome()};
 $('t-new').onclick=()=>{opt.onlyNew=!opt.onlyNew;saveLocal();renderHome()};
 $('go-all').onclick=()=>start(null);
 $('exam').onclick=e=>{const b=e.target.closest('[data-ey]');if(b)startExam(b.dataset.ey,true)};
-$('lecs').onclick=e=>{const b=e.target.closest('[data-l]');if(b)start(b.dataset.l)};
+$('lecs').onclick=e=>{const tb=e.target.closest('[data-term]');if(tb){startTerm(+tb.dataset.term);return}const b=e.target.closest('[data-l]');if(b)start(b.dataset.l)};
 $('back').onclick=back;$('qswap').onclick=swapMode;
 $('qreset').onclick=()=>{const n=queue.filter(done).length;$('qresetTxt').textContent=n?`지금 보고 있는 목록(${$('qttl').textContent})의 풀이 기록 ${n}개를 지우고 처음부터 다시 풀까요?`:'이 목록에는 지울 풀이 기록이 없습니다.';$('qresetYes').hidden=!n;$('qresetDlg').classList.add('on')};
 $('qresetNo').onclick=()=>$('qresetDlg').classList.remove('on');
