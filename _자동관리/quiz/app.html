@@ -66,6 +66,7 @@ h2.sec{font-size:15px;margin:18px 0 4px}
 .lec .nx{font-size:11px;font-weight:700;color:var(--sa);background:var(--sas);border-radius:4px;padding:1px 5px;white-space:nowrap;vertical-align:1px}
 .lec .pr{font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap}
 .lec .ct{font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
+.lec .acc{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:var(--ink,#222)}.lec .acc.hi{color:var(--ok)}.lec .acc.lo{color:var(--sa)}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:7px;overflow:hidden;display:flex}
 .bar i{display:block;height:100%}
 .bar .g{background:var(--ok)}.bar .r{background:var(--sa)}
@@ -189,7 +190,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='120908';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120908」 */
+const VER='120909';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 120909」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -259,7 +260,8 @@ function renderHome(){
   const rows=bank.lectures.map(L=>{const list=pool(opt.mode,L.id);const t=stat(list);
     if((opt.mode==='w'||opt.mode==='s'||(opt.mode==='v'&&noV))&&!list.length)return'';
     const w=t.n?t.ok/t.n*100:0,r=t.n?t.bad/t.n*100:0;
-    const ct=opt.mode==='w'?`오답 ${t.n}`:opt.mode==='s'?`<span class="star">★ ${t.n}</span>`:`${t.ok+t.bad}/${t.n}`;
+    const sv=t.ok+t.bad,pc=sv?Math.round(t.ok/sv*100):0;
+    const ct=opt.mode==='w'?`오답 ${t.n}`:opt.mode==='s'?`<span class="star">★ ${t.n}</span>`:`${sv}/${t.n}`+(sv?`<br><b class="acc ${pc>=80?'hi':pc<60?'lo':''}" title="푼 ${sv}문제 중 ${t.ok}개 정답">정답률 ${pc}%</b>`:'');
     return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${(SUBJ.dropped||[]).includes(L.id)?`<s title="올해(2026) 시간표에 없는 수업">${esc(L.t)}</s>`:esc(L.t)}</span>${(SUBJ.noexam||[]).includes(L.id)?` <span class="nx" title="${esc((SUBJ.noexam_memo||{})[L.id]||'올해 시험에 나오지 않는 수업')}">미출제</span>`:''} <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`}).join('');
   const aiBox=opt.mode==='v'&&window.APP&&SUBJ.ai&&ART_URL?`<div class="gen" style="margin-top:0"><h3>AI로 변형문제 만들기</h3><p class="note">내 Claude 계정으로 수업별 변형문제를 만들어 풀 수 있어요(claude.ai 로그인 필요, 만든 문제는 내 계정에만 저장).</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`:'';
   const sNote=opt.mode==='s'&&rows?'<p class="note" style="margin:0 0 6px">☆ 스크랩했거나 메모를 남긴 문제만 모았습니다. 수업을 누르면 그 문제들만 풀어요.</p>':'';
