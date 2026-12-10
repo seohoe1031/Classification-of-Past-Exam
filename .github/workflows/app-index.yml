@@ -1,1 +1,85 @@
 # 앱·아티팩트의 「기출·학습자료」 탭이 읽는 현황(_자동관리/app/gichul_index.json)을 main 에 올라올 때마다 다시 만든다.
+name: 앱 현황 갱신
+
+on:
+  # Claude·자동 분류·PDF 다시 만들기(파일 이름이 바뀔 수 있음)가 끝나면 이어서 (워크플로가 올린 푸시는 다른 워크플로를 깨우지 않으므로)
+  workflow_run:
+    workflows: ["기출 자동 정리", "Claude (@claude)", "전사본 자동 분류", "변형문제 PDF 만들기", "문제지·해설지 PDF 만들기"]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '_자동관리/분류/**'
+      - '문제지/**'
+      - '해설지/**'
+      - '학습자료/**'
+      - '_자동관리/과목정보/**'
+      - '자료실/**'
+      - '_자동관리/tools/make_app_index.py'
+      - '_자동관리/tools/study_names.py'
+      - '_자동관리/tools/quiz_practice.py'
+      - '_자동관리/tools/quiz_sync_lectures.py'
+      - '.github/workflows/app-index.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-index
+  cancel-in-progress: true
+
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # 자료 버전(ver.)은 파일마다 마지막으로 바뀐 커밋 시각이라 커밋 기록 전체가 필요하다. 파일 내용(blob)은 지금 것만 받아 가볍게.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # 앞 워크플로(기출 자동 정리·Claude·전사본 자동 분류)가 아무것도 올리지 않았으면(매시간 확인만 하고 끝난 경우 등) 건너뛴다
+      - name: 할 일이 있나
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = workflow_run ] && [ "$(git rev-parse HEAD)" = "${{ github.event.workflow_run.head_sha }}" ]; then
+            echo "앞 워크플로가 main 에 올린 것이 없음 → 건너뜀"; echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.go == '1'
+        with:
+          python-version: '3.11'
+      - name: 현황 만들기
+        if: steps.gate.outputs.go == '1'
+        run: |
+          pip install -q pymupdf==1.28.2 pypdf==6.19.0 reportlab==5.0.1 fonttools==4.66.1 numpy==2.4.6 pillow==12.3.0
+          # 학습자료 PDF 이름에 단계 붙이기(…_학습자료(수업 전|수업 후).pdf), 수업 후판이 있으면 수업 전판 지우기
+          python3 _자동관리/tools/study_names.py
+          python3 _자동관리/tools/make_app_index.py
+          # 기출 분류에서 수업을 바꾸면 기출 풀이 앱 문제 은행의 수업 번호도 맞춘다(index.json 의 sync_lectures 과목만)
+          python3 _자동관리/tools/quiz_sync_lectures.py
+          # 수업 후 정리본의 3부 연습문제 → 기출 풀이 앱 변형 탭(「연습문제」 표시)
+          python3 _자동관리/tools/quiz_practice.py
+      - name: 바뀌었으면 저장
+        if: steps.gate.outputs.go == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 저장소 위치(sha)·날짜만 바뀐 거면 커밋하지 않는다 (쓸데없는 「앱 현황 갱신」 커밋이 main 을 자꾸 움직여 앱 올리기와 부딪힘)
+          if git show HEAD:_자동관리/app/gichul_index.json > /tmp/old.json 2>/dev/null && python3 -c "
+          import json,sys
+          a,b=(json.load(open(p,encoding='utf-8')) for p in ('/tmp/old.json','_자동관리/app/gichul_index.json'))
+          [d.pop(k,None) for d in (a,b) for k in ('sha','date')]
+          sys.exit(0 if a==b else 1)"; then git checkout -- _자동관리/app/gichul_index.json; fi
+          git add _자동관리/app/gichul_index.json
+          git add -A 학습자료
+          git add -A _자동관리/quiz
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "앱 현황 갱신"
+          git pull -q --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
