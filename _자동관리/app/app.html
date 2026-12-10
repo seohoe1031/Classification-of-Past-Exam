@@ -733,7 +733,7 @@ header.top{position:relative}
 
   <section class="rvw" id="panel-gichul" role="tabpanel" aria-labelledby="ptab-gichul" hidden>
     <div class="s1-head">
-      <p class="crumb">KNU MED &nbsp;›&nbsp; <span>GitHub · Classification-of-Past-Exam</span></p>
+      <p class="crumb">KNU MED &nbsp;›&nbsp; <span>GitHub · med1-data</span></p>
       <h2 class="s1-title">기출·학습자료</h2>
       <p class="subtitle">수업별로 정리한 기출 문제지, 정답·해설, 필기본으로 만든 학습자료를 모았습니다. 링크를 누르면 GitHub에서 PDF가 열립니다.</p>
       <details class="g-how">
@@ -3842,11 +3842,11 @@ window.APPX=(function(){
 </script>
 
 <script>
-const GICHUL = window.GICHUL_LIVE || {"repo":"seohoe1031/Classification-of-Past-Exam","sha":"","date":"","subjects":[]};   // 내용은 앱 껍데기가 _자동관리/app/gichul_index.json 에서 넣어 줌
+const GICHUL = window.GICHUL_LIVE || {"repo":"seohoe1031/med1-data","sha":"","date":"","subjects":[]};   // 내용은 앱 껍데기가 _자동관리/app/gichul_index.json 에서 넣어 줌
 </script>
 
 <script>
-/* ================= 기출·학습자료 (GitHub 저장소 Classification-of-Past-Exam 현황) ================= */
+/* ================= 기출·학습자료 (GitHub 저장소 med1-data 현황) ================= */
 window.S3=(function(){
   const $ = s => document.querySelector(s);
   const panel=document.getElementById('panel-gichul');
@@ -4574,7 +4574,7 @@ window.D1=(function(){
   const panel=document.getElementById('panel-sem1d'); if(!panel) return null;
   const $=s=>panel.querySelector(s);
   const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const APP=window.APP, REPO=(APP&&APP.repo)||'seohoe1031/Classification-of-Past-Exam', GH='https://github.com/'+REPO;
+  const APP=window.APP, REPO=(APP&&APP.repo)||'seohoe1031/med1-data', GH='https://github.com/'+REPO;
   const OWNER=!!(APP&&APP.isOwner);
   const LIST='1학기/목록.json';
   const enc=p=>p.split('/').map(encodeURIComponent).join('/');
@@ -5238,7 +5238,7 @@ header.top h1,.rvw .s1-title,.date-heading,.rvw .subject-head h2{font-family:var
 (function(){
   const panel=document.getElementById('panel-knuts'); if(!panel) return;
   const G=()=>window.GICHUL_LIVE||(typeof GICHUL!=='undefined'?GICHUL:{subjects:[]});
-  const REPO=()=>(G().repo||'seohoe1031/Classification-of-Past-Exam');
+  const REPO=()=>(G().repo||'seohoe1031/med1-data');
   const VER=()=>G().sha||String(Date.now());   /* 앱 현황이 바뀔 때만 새로 받기 (그 전엔 브라우저 저장본) */
   const enc=p=>String(p).split('/').map(encodeURIComponent).join('/');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

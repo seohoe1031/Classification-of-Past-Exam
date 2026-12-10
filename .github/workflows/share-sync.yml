@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v5
         if: steps.tok.outputs.ok == '1'
         with:
-          repository: seohoe1031/knu1
+          repository: seohoe1031/med1-app
           token: ${{ secrets.KNU1_TOKEN }}
           fetch-depth: 1
           path: knu1

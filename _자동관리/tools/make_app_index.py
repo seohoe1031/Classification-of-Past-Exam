@@ -170,7 +170,7 @@ for S in out:
     for L in S['lectures']:
         shown.update(p for p in (L['q'], L['a'], L['s'], L['pq'], L['pa'], L['one'], *L['mine'], *L['tx'], *L['nf']) if p)
 vers = {p: allv[p] for p in sorted(shown) if p in allv}
-res = {'repo': 'seohoe1031/Classification-of-Past-Exam', 'sha': sha, 'date': date, 'subjects': out, 'v': vers}
+res = {'repo': 'seohoe1031/med1-data', 'sha': sha, 'date': date, 'subjects': out, 'v': vers}
 os.makedirs('_자동관리/app', exist_ok=True)
 with open('_자동관리/app/gichul_index.json', 'w', encoding='utf8') as f:
     json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
