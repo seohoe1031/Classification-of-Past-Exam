@@ -56,6 +56,8 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:900;lett
 .ex b{display:block;font-size:20px;color:var(--vi);font-weight:900}
 .ex span{font-size:13px;color:var(--mut)}
 .jump{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}
+.memos{margin:0 0 14px}.mm{display:block;width:100%;text-align:left;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;cursor:pointer}
+.mm .mt{display:block;font-size:12.5px;color:var(--mut,#667)}.mm .mq{display:block;font-size:14px;margin:3px 0}.mm .mv{display:block;font-size:14.5px;font-weight:600;white-space:pre-wrap}
 .jump input{width:5.5em;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 h2.sec{font-size:15px;margin:18px 0 4px}
 .list{margin:12px 0 40px;border-top:1px solid var(--line)}
@@ -165,7 +167,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
     <div class="list" id="lecs"></div>
     <div class="foot">
       정답은 각 연도 정답본(파란 표시) 기준이고, 해설은 정답본 해설과 수업 학습자료를 바탕으로 정리했습니다. 변형문제는 수업 내용과 기출 경향을 바탕으로 새로 만든 연습용입니다(기출을 그대로 옮긴 문제는 없습니다).
-      <br><button id="reset">풀이 기록 초기화</button>
+      <br><button id="reset">풀이 기록 초기화</button> <button id="acOut" hidden>로그아웃</button>
       <div class="dlg" id="resetDlg">모든 풀이 기록을 지울까요? (AI로 만든 문제는 남습니다)
         <div class="row"><button class="qb" id="resetYes" style="background:var(--sa)">지우기</button><button class="qb ghost" id="resetNo">취소</button></div></div>
     </div>
@@ -194,7 +196,7 @@ details.key summary{font-weight:700;cursor:pointer;color:var(--vi)}
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-const VER='121111';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 121110」 */
+const VER='121121';   /* 고칠 때마다 반영 시각(한국 시간, 월일시 MMDDHH)으로 바꾼다 — 화면 오른쪽 위 「ver. 121110」 */
 $('qver').textContent='ver. '+VER;
 const CUT={};     /* 오답 소거: 문제 id → 지운 보기 번호(이번에 연 동안만) */
 const cutSet=id=>CUT[id]||(CUT[id]=new Set());
@@ -205,10 +207,13 @@ let SUBJ=null,SUBJS=[];
 let ART_URL='https://claude.ai/artifact/P1oHmZSD7e6moejE21GL6z';
 /* 공유용 앱(knu1 apps.js 의 qsubj·qexams): 한 과목, 고른 시험의 기출만 */
 const QF=window.APP_QUIZ||null;if(QF)ART_URL=QF.art||'';   /* 공유용: 정한 아티팩트만(없으면 AI 버튼·변형 탭 없음) */
+/* 공유용 앱별 켜고 끄는 기능(apps.js 의 qopts, 띄어 써서 여럿): noresume 다시 열 때 보던 수업으로 안 감 · noyear 연도 버튼 없음 · nokey 「이 수업 핵심」 없음
+   newfirst 수업별 기출은 최근 시험부터 · jump 번호로 이동·슬라이더 · memos 스크랩 탭에 메모 모아 보기 */
+const QO=new Set(((QF&&QF.opts)||'').split(/\s+/).filter(Boolean)),QOn=k=>QO.has(k);
 function qfilter(d){if(!QF||!(QF.exams||QF.lecs))return d;const X=QF.exams&&new Set(QF.exams),R=QF.lecs&&QF.lecs.split('-');
   const inR=l=>!R||(l>=R[0]&&l<=(R[1]||R[0]));   /* 수업 번호 범위(예: 01-31) — 그 수업 기출은 어느 시험에 나왔든 다 */
-  const items=d.items.filter(i=>(i.k!=='p'||!X||X.has(i.x||i.y))&&inR(i.l)),L=new Set(items.map(i=>i.l)),E=new Set(items.filter(i=>i.k==='p').map(i=>i.x||i.y));   /* 변형문제(k≠p)도 범위 안이면 */
-  return Object.assign({},d,{exams:(d.exams||[]).filter(e=>E.has(e.x)),lectures:d.lectures.filter(l=>L.has(l.id)),items})} /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
+  const items=d.items.filter(i=>i.xo||(i.k!=='p'||!X||X.has(i.x||i.y))&&inR(i.l)),L=new Set(items.filter(i=>!i.xo).map(i=>i.l)),E=new Set(items.filter(i=>i.k==='p').map(i=>i.x||i.y));   /* 변형문제(k≠p)도 범위 안이면. xo = 범위 밖이지만 그 시험지에 실린 문항(시험지 순서대로 풀기에서만) */
+  return Object.assign({},d,{allx:(d.exams||[]).map(e=>e.x),exams:(d.exams||[]).filter(e=>E.has(e.x)&&(!d.cards||d.cards.includes(e.x))),lectures:d.lectures.filter(l=>L.has(l.id)),items})} /* knu1 → AI 변형문제 만들기용 Claude 아티팩트 주소 */
 let LS='knu1.quiz';
 const IMGU={};
 function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(im=>{const f=im.dataset.src;im.removeAttribute('data-src');
@@ -241,6 +246,7 @@ function setMark(id,ch){const k=Object.assign({s:0,m:''},mark[id]||{},ch,{t:Date
 function all(){return bank.items.concat(gen)}
 function pool(mode,lec){
   return all().filter(it=>{
+    if(it.xo)return false;
     if(lec&&it.l!==lec)return false;
     if(!lec&&!inTerm(it.l))return false;
     if(mode==='p'){if(it.k!=='p')return false;if(opt.year!=='all'&&it.y!==opt.year)return false}
@@ -258,11 +264,11 @@ function renderHome(){
   ts.innerHTML=TT.length?[['all','전체'],...TT.map((t,i)=>[String(i),t.t])].map(([v,n])=>`<button data-tm="${v}" aria-pressed="${String(opt.term)===v||(v==='all'&&curTerm()<0)}">${esc(n)}</button>`).join(''):'';
   const yrs=$('years');
   yrs.innerHTML=opt.mode==='p'?['all',...YEARS()].map(y=>`<button class="chip" data-y="${y}" aria-pressed="${opt.year===y}">${y==='all'?'전체 연도':y}</button>`).join(''):'';
-  yrs.hidden=opt.mode!=='p';
+  yrs.hidden=opt.mode!=='p';if(QOn('noyear')){opt.year='all';yrs.innerHTML='';yrs.hidden=true}
   $('examBox').hidden=opt.mode!=='p';
   $('exam').innerHTML=EXAMS().filter(e=>{const c=curTerm();return c<0||!TT[c].x||String(e.x).endsWith(TT[c].x)}).map(({x:y,t:ttl})=>{const l=bank.items.filter(i=>i.k==='p'&&(i.x||i.y)===y),t=stat(l);return`<button class="ex" data-ey="${esc(y)}"><b>${esc(ttl)}</b><span>${t.ok+t.bad}/${t.n} 풀이${t.ok+t.bad?` · ${Math.round(t.ok/(t.ok+t.bad)*100)}%`:''}</span><span class="bar"><i class="g" style="width:${t.n?t.ok/t.n*100:0}%"></i><i class="r" style="width:${t.n?t.bad/t.n*100:0}%"></i></span></button>`}).join('');
   $('t-shuf').setAttribute('aria-pressed',opt.shuf);$('t-new').setAttribute('aria-pressed',opt.onlyNew);
-  const A=all().filter(it=>inTerm(it.l)),s=stat(A),past=A.filter(i=>i.k==='p').length,vars=A.length-past,wrong=A.filter(i=>prog[i.id]&&prog[i.id].c===0).length,nS=A.filter(i=>marked(i.id)).length;
+  const A=all().filter(it=>!it.xo&&inTerm(it.l)),s=stat(A),past=A.filter(i=>i.k==='p').length,vars=A.length-past,wrong=A.filter(i=>prog[i.id]&&prog[i.id].c===0).length,nS=A.filter(i=>marked(i.id)).length;
   $('hero').innerHTML=`<div><b>${past}</b><span>기출</span></div><div><b>${vars}</b><span>변형${gen.length?` (AI ${gen.length})`:''}</span></div><div><b>${s.ok+s.bad}</b><span>푼 문제</span></div><div><b>${s.ok+s.bad?Math.round(s.ok/(s.ok+s.bad)*100):0}%</b><span>정답률</span></div><div><b>${wrong}</b><span>오답</span></div><div><b>${nS}</b><span>스크랩</span></div>`;
   const rows=termWrap(L=>{const list=pool(opt.mode,L.id);const t=stat(list);
     if((opt.mode==='w'||opt.mode==='s'||(opt.mode==='v'&&noV))&&!list.length)return'';
@@ -271,10 +277,18 @@ function renderHome(){
     const ct=opt.mode==='w'?`오답 ${t.n}`:opt.mode==='s'?`<span class="star">★ ${t.n}</span>`:`${sv}/${t.n}`+(sv?`<br><b class="acc ${pc>=80?'hi':pc<60?'lo':''}" title="푼 ${sv}문제 중 ${t.ok}개 정답">정답률 ${pc}%</b>`:'');
     return`<button class="lec" data-l="${L.id}"><span class="no">${L.id}</span><span><span class="nm">${(SUBJ.dropped||[]).includes(L.id)?`<s title="올해(2026) 시간표에 없는 수업">${esc(L.t)}</s>`:esc(L.t)}</span>${(SUBJ.noexam||[]).includes(L.id)?` <span class="nx" title="${esc((SUBJ.noexam_memo||{})[L.id]||'올해 시험에 나오지 않는 수업')}">미출제</span>`:''} <span class="pr">${esc(L.pr||'')}</span><span class="bar"><i class="g" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></span></span><span class="ct">${ct}${t.n?'':'<br>문제 없음'}</span></button>`});
   const aiBox=opt.mode==='v'&&window.APP&&SUBJ.ai&&ART_URL?`<div class="gen" style="margin-top:0"><h3>AI로 변형문제 만들기</h3><p class="note">내 Claude 계정으로 수업별 변형문제를 만들어 풀 수 있어요(claude.ai 로그인 필요, 만든 문제는 내 계정에만 저장).</p><div class="row"><a class="qb" href="${ART_URL}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">Claude에서 변형문제 만들기 →</a></div></div>`:'';
-  const sNote=opt.mode==='s'&&rows?'<p class="note" style="margin:0 0 6px">☆ 스크랩했거나 메모를 남긴 문제만 모았습니다. 수업을 누르면 그 문제들만 풀어요.</p>':'';
+  const sNote=(opt.mode==='s'&&rows?'<p class="note" style="margin:0 0 6px">☆ 스크랩했거나 메모를 남긴 문제만 모았습니다. 수업을 누르면 그 문제들만 풀어요.</p>':'')+(opt.mode==='s'&&QOn('memos')?memoList():'');
   $('lecs').innerHTML=aiBox+sNote+(rows||(opt.mode==='v'?'<p class="empty">아직 변형문제가 없어요.<br>추가되면 여기에 수업별로 생깁니다.</p>':opt.mode==='s'?'<p class="empty">아직 스크랩한 문제가 없습니다.<br>문제 아래 ☆ 스크랩을 누르거나 메모를 남기면 여기에 모입니다.</p>':'<p class="empty">아직 틀린 문제가 없습니다.</p>'));
 }
 
+/* 메모 모아 보기(qopts memos): 메모를 남긴 문제를 최근 쓴 순서로 한곳에. 누르면 그 문제부터 메모한 문제들만 풀기 */
+function memoIds(){return all().filter(it=>memoOf(it.id).trim()).sort((a,b)=>(mark[b.id].t||0)-(mark[a.id].t||0)).map(it=>it.id)}
+function memoList(){const ids=memoIds();
+  return`<div class="memos"><h2 class="sec" style="margin-top:4px">✎ 내 메모 ${ids.length}개</h2>`+(ids.length?ids.map((id,k)=>{const it=byId(id),lt=(LEC[it.l]||{}).t||it.lt||'';
+    return`<button class="mm" data-mm="${k}"><span class="mt">${it.k==='p'?esc(exLabel(it))+' 기출 '+it.n+'번':it.px?'연습문제':'변형'}${lt?' · '+esc(lt):''}</span><span class="mq">${esc(String(it.q||'').slice(0,80))}${String(it.q||'').length>80?'…':''}</span><span class="mv">${esc(memoOf(id))}</span></button>`}).join('')
+    :'<p class="note" style="margin:0 0 10px">아직 메모가 없어요. 문제 아래 ✎ 메모에 적으면 여기에 모입니다.</p>')+'</div>'}
+function startMemos(k){const ids=memoIds();if(!ids.length)return;curLec=null;examY=null;queue=ids;qi=Math.max(0,Math.min(ids.length-1,k||0));
+  $('qttl').textContent='내 메모 모아 보기';enterQ(null);$('home').hidden=true;$('quiz').hidden=false;window.scrollTo(0,0);renderQ()}
 const QPOS={};   /* 기출↔변형 전환 때 수업·종류별로 보던 문제 위치 기억(이번 실행 동안) */
 function swapMode(){if(!curLec||examY||!(opt.mode==='p'||opt.mode==='v'))return;
   QPOS[opt.mode+curLec]=queue[qi];const to=opt.mode==='p'?'v':'p';if(!pool(to,curLec).length)return;
@@ -300,6 +314,7 @@ function startTerm(i){const tm=(SUBJ.terms||[])[i];if(!tm)return;
 }
 function start(lec){
   curLec=lec;examY=null;let list=pool(opt.mode,lec);
+  if(QOn('newfirst')&&opt.mode==='p'){const X=bank.allx||[],rk=it=>X.indexOf(it.x||it.y);list=list.slice().sort((a,b)=>rk(b)-rk(a)||a.n-b.n)}   /* 최근 시험부터 */
   if(opt.onlyNew&&opt.mode!=='w'&&opt.mode!=='s')list=list.filter(it=>!done(it.id));
   if(opt.shuf){list=list.slice();for(let i=list.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[list[i],list[j]]=[list[j],list[i]]}}
   queue=list.map(i=>i.id);qi=0;
@@ -325,15 +340,17 @@ function renderQ(){
    $('qswap').hidden=!ok;if(ok)$('qswap').textContent=to==='v'?'변형으로 ⇄':'기출로 ⇄'}
   $('qix').textContent=n?(examY?`${byId(queue[qi]).n}번 / ${n}`:`${Math.min(qi+1,n)} / ${n}`):'';$('qprog').style.width=n?((qi+1)/n*100)+'%':'0';
   $('prev').disabled=qi<=0;$('next').textContent=qi>=n-1?(opt.mode==='p'&&pool('v',curLec).length?'변형문제로 →':'목록으로'):'다음';
-  const keyBox=examY?`<div class="jump"><label for="jumpN">번호로 이동</label><input id="jumpN" type="number" inputmode="numeric" min="1" max="${n}" placeholder="1–${n}"><button class="qb ghost" id="jumpGo" style="min-height:42px;padding:8px 14px">이동</button></div>`
-    :curLec?`<details class="key"><summary>이 수업 핵심</summary>${esc(LEC[curLec].key)}</details>`:'';
+  const jx=QOn('jump')&&n>1,
+    jbox=`<div class="jump"><label for="jumpN">번호로 이동</label><input id="jumpN" type="number" inputmode="numeric" min="1" max="${n}" placeholder="1–${n}"><button class="qb ghost" id="jumpGo" style="min-height:42px;padding:8px 14px">이동</button></div>`,
+    slide=jx?`<div class="jump"><input id="jumpS" type="range" min="1" max="${n}" value="${Math.min(qi+1,n)}" style="flex:1;min-width:0" aria-label="문제 위치(1번부터 끝까지)"><span id="jumpL" style="white-space:nowrap">${Math.min(qi+1,n)} / ${n}</span></div>`:'';
+  const keyBox=examY?jbox+slide:(jx?jbox+slide:'')+(curLec&&!QOn('nokey')&&LEC[curLec]&&LEC[curLec].key?`<details class="key"><summary>이 수업 핵심</summary>${esc(LEC[curLec].key)}</details>`:'');
   const genBox=(opt.mode==='v')?genPanel():'';
   const firstNew=queue.findIndex(id=>!done(id)),left=queue.filter(id=>!done(id)).length;
   const skip=(firstNew>=0&&firstNew!==qi)?`<div class="row" style="margin-top:12px"><button class="qb ghost" id="toNew" style="width:100%">안 푼 첫 문제로 이동 · ${firstNew+1}번째 (남은 ${left}개)</button></div>`:(n&&firstNew<0?`<p class="note" style="margin-top:12px">이 목록은 모두 풀었습니다.</p>`:'');
   if(!n){m.innerHTML=keyBox+`<p class="empty">${opt.onlyNew?'안 푼 문제가 없습니다.':'문제가 없습니다.'}</p>`+genBox;bindGen();return}
   const it=byId(queue[qi]);if(!it){m.innerHTML='<p class="empty">문제를 찾을 수 없습니다.</p>';return}
-  const tag=it.k==='p'?`<span class="k">${esc(exLabel(it))} 기출 ${it.n}번</span><span>출제 ${esc(it.au)}</span><span>${esc(LEC[it.l].t)}</span>`
-    :`<span class="k">${it.k==='g'?'AI 문제'+(it.gs?' · '+esc(it.gs):''):it.px?'연습문제':'변형'}</span>${it.px&&it.pt?`<span>${esc(it.pt)}</span>`:''}${it.fl?'<span style="color:var(--sa);font-weight:700">정답 의심</span>':''}<span>${esc(LEC[it.l].t)}</span>${it.src?`<span>원본 ${esc(it.src.replace('-','년 ').replace(/^(\d\d)/,'20$1'))}번</span>`:''}`;
+  const tag=it.k==='p'?`<span class="k">${esc(exLabel(it))} 기출 ${it.n}번</span><span>출제 ${esc(it.au)}</span><span>${esc((LEC[it.l]||{}).t||it.lt||'')}</span>`
+    :`<span class="k">${it.k==='g'?'AI 문제'+(it.gs?' · '+esc(it.gs):''):it.px?'연습문제':'변형'}</span>${it.px&&it.pt?`<span>${esc(it.pt)}</span>`:''}${it.fl?'<span style="color:var(--sa);font-weight:700">정답 의심</span>':''}<span>${esc((LEC[it.l]||{}).t||it.lt||'')}</span>${it.src?`<span>원본 ${esc(it.src.replace('-','년 ').replace(/^(\d\d)/,'20$1'))}번</span>`:''}`;
   const imgs=(it.img||[]).map(f=>`<img data-src="${esc(f)}" alt="문제 ${esc(it.n)} 자료">`).join('');
   const multi=it.a&&it.a.length>1;
   let body;
@@ -407,7 +424,8 @@ function genPanel(){
   <select id="genSrc" class="chip" style="flex:1"${SUBJ.notes?'':' hidden'}>${SUBJ.notes?'<option value="n">정리본 중심</option>':''}<option value="p">기출 변형 중심</option></select>
   <button class="qb" id="genGo"${genBusy?' disabled':''}>만들기</button></div>
   <div class="row"><button class="qb ghost" id="genRev"${genBusy?' disabled':''}>이 수업 AI 문제 정답 일괄 검토</button></div><div class="st" id="genSt"></div></div>`}
-function bindJump(){const g=$('jumpGo');if(!g)return;const f=()=>{const v=+$('jumpN').value;const k=queue.findIndex(id=>byId(id).n===v);if(k<0)return toast('없는 번호입니다');qi=k;renderQ();window.scrollTo({top:0})};g.onclick=f;$('jumpN').onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();f()}}}
+function bindJump(){const sl=$('jumpS');if(sl){sl.oninput=()=>{$('jumpL').textContent=sl.value+' / '+queue.length};sl.onchange=()=>{flushMemo();qi=+sl.value-1;renderQ()}}
+  const g=$('jumpGo');if(!g)return;const f=()=>{const v=+$('jumpN').value;const k=examY?queue.findIndex(id=>byId(id).n===v):(v>=1&&v<=queue.length?v-1:-1);if(k<0)return toast('없는 번호입니다');flushMemo();qi=k;renderQ();window.scrollTo({top:0})};g.onclick=f;$('jumpN').onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();f()}}}
 function bindGen(){if($('genGo'))$('genGo').onclick=()=>generate($('genLec').value,$('genSrc').value);if($('genRev'))$('genRev').onclick=()=>reviewLec($('genLec').value)}
 async function verify(list,excerpt){
   const qs=list.map((x,i)=>`${i+1}. ${x.q}\n${x.o.map((o,j)=>`  ${j+1}) ${o}`).join('\n')}\n  [출제자 정답: ${x.a.join(',')} / 해설: ${x.e}]`).join('\n\n');
@@ -513,7 +531,7 @@ function showHome(){flushMemo();savePos(null);$('qresetDlg').classList.remove('o
 function qURL(lec){return location.pathname+location.search+'#'+encodeURIComponent(SUBJ.key)+(lec?'/'+lec+'/'+encodeURIComponent(MD[opt.mode]):'')}
 /* 보던 수업·종류를 따로 기억(knu1.quiz.pos) — 홈 화면 앱처럼 주소창이 없거나 다시 열 때 주소가 처음으로 돌아가도 이어서 열게. 홈으로 나가면 지운다 */
 const POS='knu1.quiz.pos';
-function savePos(lec){try{if(lec&&SUBJ)localStorage.setItem(POS,JSON.stringify({k:SUBJ.key,l:lec,m:MD[opt.mode],t:Date.now()}));else localStorage.removeItem(POS)}catch(e){}}
+function savePos(lec){if(QOn('noresume'))return;try{if(lec&&SUBJ)localStorage.setItem(POS,JSON.stringify({k:SUBJ.key,l:lec,m:MD[opt.mode],t:Date.now()}));else localStorage.removeItem(POS)}catch(e){}}
 /* 주소 바꾸기는 history.replaceState 대신 location.replace / location.hash 로 — 아이패드 사파리는 replaceState 로 바꾼 주소를 주소창에 안 보여 주는 일이 있다.
    앱이 바꾼 주소로 생긴 hashchange 는 route 가 건너뛴다(selfH). pushed: 앱 안에서 문제를 열며 기록을 하나 쌓았는지 */
 const selfH=new Set();let pushed=false;
@@ -537,7 +555,7 @@ $('t-shuf').onclick=()=>{opt.shuf=!opt.shuf;saveLocal();renderHome()};
 $('t-new').onclick=()=>{opt.onlyNew=!opt.onlyNew;saveLocal();renderHome()};
 $('go-all').onclick=()=>start(null);
 $('exam').onclick=e=>{const b=e.target.closest('[data-ey]');if(b)startExam(b.dataset.ey,true)};
-$('lecs').onclick=e=>{const tb=e.target.closest('[data-term]');if(tb){startTerm(+tb.dataset.term);return}const b=e.target.closest('[data-l]');if(b)start(b.dataset.l)};
+$('lecs').onclick=e=>{const mm=e.target.closest('[data-mm]');if(mm){startMemos(+mm.dataset.mm);return}const tb=e.target.closest('[data-term]');if(tb){startTerm(+tb.dataset.term);return}const b=e.target.closest('[data-l]');if(b)start(b.dataset.l)};
 $('back').onclick=back;$('qswap').onclick=swapMode;
 $('qreset').onclick=()=>{const n=queue.filter(done).length;$('qresetTxt').textContent=n?`지금 보고 있는 목록(${$('qttl').textContent})의 풀이 기록 ${n}개를 지우고 처음부터 다시 풀까요?`:'이 목록에는 지울 풀이 기록이 없습니다.';$('qresetYes').hidden=!n;$('qresetDlg').classList.add('on')};
 $('qresetNo').onclick=()=>$('qresetDlg').classList.remove('on');
@@ -572,7 +590,7 @@ function pickSubj(){
 /* 과목 열기 — lec 가 있으면 그 수업 기출(없으면 변형)부터 바로 */
 async function openSubj(s,lec,md){
   if(SUBJ===s&&bank.items.length){if(lec)openLec(lec,md);else if(!$('quiz').hidden)showHome();return}
-  SUBJ=s;LS='knu1.quiz.'+s.key;if(ready(s))try{localStorage.setItem('knu1.quiz.last',s.key)}catch(e){}
+  SUBJ=s;LS='knu1.quiz.'+s.key+(window.APP&&APP.acct&&QF?'@'+QF.path+'#'+APP.acct.name:'');   /* 공유용 계정이면 계정마다 따로 */if(ready(s))try{localStorage.setItem('knu1.quiz.last',s.key)}catch(e){}
   bank={lectures:[],items:[]};LEC={};gen=[];prog={};mark={};opt={mode:'p',year:'all',shuf:false,onlyNew:false,term:'all'};
   refP=refG=refM=null;loadLocal();pickSubj();$('quiz').hidden=true;$('home').hidden=false;
   const body=[$('m-p').parentElement,$('examBox'),$('years'),$('t-shuf').parentElement,$('sync')];
@@ -592,7 +610,7 @@ function route(){
   if(selfH.delete(dh(location.hash)))return;   /* 앱이 바꾼 주소 */
   selfH.clear();
   let [k,l,md]=decodeURIComponent(location.hash.slice(1)).split('/');
-  if(!routed&&!l){   /* 처음 열 때 주소에 수업이 없으면: 홈 화면 앱으로 열었거나 새로고침이면 보던 수업으로 */
+  if(!routed&&!l&&!QOn('noresume')){   /* 처음 열 때 주소에 수업이 없으면: 홈 화면 앱으로 열었거나 새로고침이면 보던 수업으로 */
     let p=null,nav='';try{p=JSON.parse(localStorage.getItem(POS)||'null');nav=(performance.getEntriesByType('navigation')[0]||{}).type||''}catch(e){}
     const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
     if(p&&p.l&&(app||nav==='reload')&&(!k||k===p.k)&&Date.now()-p.t<864e5){k=p.k;l=p.l;md=p.m}
@@ -608,13 +626,15 @@ $('homeLink').onclick=e=>{try{if(document.referrer&&new URL(document.referrer).o
 $('subj').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const s=SUBJS.find(x=>x.key===b.dataset.s);if(s&&s!==SUBJ){setURL(location.pathname+location.search+'#'+encodeURIComponent(s.key));openSubj(s)}}};
 window.addEventListener('hashchange',route);
 if(QF)$('homeLink').style.display='none';
+if(window.APP&&APP.acct&&APP.acctOut){$('acOut').hidden=false;$('acOut').textContent=APP.acct.name+' 로그아웃';$('acOut').onclick=()=>{if(confirm('이 기기에서 로그아웃할까요? 기록은 계정에 남아요.'))APP.acctOut()}}
 G('index.json').then(t=>{SUBJS=JSON.parse(t);if(QF)SUBJS=SUBJS.filter(s=>s.key===QF.subj).map(s=>Object.assign({},s,QF.desc?{desc:QF.desc}:{}));route()})
   .catch(()=>{$('lecs').innerHTML='<p class="empty">과목 목록을 불러오지 못했습니다. 새로고침해 주세요.</p>'});
 
 async function sync(s){
   if(!window.claude||!claude.use)return;
   try{sample=await claude.use('sample');if(!$('quiz').hidden&&opt.mode==='v')renderQ()}catch(e){}
-  if(window.APP&&APP.guest){$('sync').textContent='둘러보기: 이 기기에만 저장됨 (회원 로그인하면 기기 간 동기화)';return}
+  if(window.APP&&APP.guest&&!APP.acct){$('sync').textContent='둘러보기: 이 기기에만 저장됨 (회원 로그인하면 기기 간 동기화)';return}
+  if(window.APP&&APP.acct)$('sync').textContent=APP.acct.name+' 계정 기록을 불러오는 중…';
   try{
     const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
     const id=await u.id();if(!id||SUBJ!==s)return;db=d;
@@ -625,9 +645,9 @@ async function sync(s){
     const [sp,sg,sm]=await Promise.all([refP.get(),refG.get(),refM.get()]);clearTimeout(timer);
     merge({p:sp.exists?sp.data().p:'{}',g:sg.exists?sg.data().g:'[]',m:sm.exists?sm.data().m:'{}'});
     if(SUBJ!==s)return;
-    saveLocal();$('sync').textContent=window.APP?'로그인한 계정으로 기기 간 동기화됨':'claude.ai 계정으로 기기 간 동기화됨';dirtyP=true;dirtyG=gen.length>0;dirtyM=Object.keys(mark).length>0;pushRemote();
+    saveLocal();$('sync').textContent=window.APP&&APP.acct?APP.acct.name+' 계정으로 기기 간 동기화됨':window.APP?'로그인한 계정으로 기기 간 동기화됨':'claude.ai 계정으로 기기 간 동기화됨';dirtyP=true;dirtyG=gen.length>0;dirtyM=Object.keys(mark).length>0;pushRemote();
     if($('quiz').hidden)renderHome();
-  }catch(e){$('sync').textContent='이 기기에 저장됨'}
+  }catch(e){$('sync').textContent=window.APP&&APP.acct?APP.acct.name+' · 연결이 안 돼 이 기기에 저장 중 (다시 열면 동기화)':'이 기기에 저장됨'}
 }
 }
 </script>
