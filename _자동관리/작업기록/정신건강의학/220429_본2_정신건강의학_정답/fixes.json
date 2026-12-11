@@ -142,11 +142,22 @@
   ]
  },
  "fixes": [],
- "regroup": {},
+ "regroup": {
+  "18": {
+   "1": [
+    "Opioid 금단에서 clonidine은 sympathetic overactivity에 의한 증상",
+    "을 감소시킨다."
+   ]
+  }
+ },
  "prose_boxes": [],
  "split_box": {},
  "para_starts": {},
- "drop_lines": {},
+ "drop_lines": {
+  "18/s1": [
+   0
+  ]
+ },
  "extra_figs": {},
  "media": {}
 }
