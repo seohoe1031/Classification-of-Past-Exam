@@ -142,11 +142,22 @@
   ]
  },
  "fixes": [],
- "regroup": {},
+ "regroup": {
+  "13": {
+   "1": [
+    "방화벽이 있는 사람은 본인의 방화벽을 들킬까 봐 소방관이나 소방서를 회피하는 경향",
+    "을 보인다."
+   ]
+  }
+ },
  "prose_boxes": [],
  "split_box": {},
  "para_starts": {},
- "drop_lines": {},
+ "drop_lines": {
+  "13/s1": [
+   0
+  ]
+ },
  "extra_figs": {},
  "media": {}
 }
