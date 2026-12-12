@@ -1,6 +1,7 @@
-# 노트북이 릴리스 lecture-audio 에 올린 강의 녹음 조각(1시간 MP3)을 GitHub 에서 전사한다.
+# 노트북이 릴리스 lecture-audio 에 올린 강의 녹음(Audacity 로 줄인 MP3 등, 이름 …_src.mp3)을 GitHub 에서 전사한다.
 # 노트북의 「강의 올리기.bat」(knuts-send.ps1)이 녹음을 올린 뒤 이 워크플로를 시작한다.
-# 조각마다 따로(동시에) 전사 → 올리기/전사본/<폴더>/<조각>.srt + _음성.json 저장 → 「전사본 자동 분류」를 돌려 앱 수업 폴더로.
+# GitHub 이 1시간 조각(모노 16kHz MP3, 이름 …_p00.mp3)으로 잘라 릴리스에 올리고 → 조각마다 따로(동시에) 전사 →
+# 올리기/전사본/<폴더>/<조각>.srt + _음성.json 저장 → 올린 원본(_src) 지움 → 「전사본 자동 분류」를 돌려 앱 수업 폴더로.
 # 저장소가 공개라 실행 기록도 공개다: 전사 글·용어 힌트는 로그에 찍지 않는다(whisper_srt.py 는 길이·시간만 출력).
 name: 강의 전사
 
@@ -12,8 +13,8 @@ on:
       name:
         description: '전사본 폴더 이름 (예: 1211_01.1교시)'
         required: true
-      parts:
-        description: '조각 → 릴리스 파일 (JSON, 예: {"1211_01_part00":"20261211_01_p00.mp3"})'
+      source:
+        description: '노트북이 릴리스에 올린 녹음 파일 이름 (예: 20261211_01.1211_1_src.mp3)'
         required: true
       prompt:
         description: '용어 힌트 (비우면 기본 힌트)'
@@ -39,32 +40,65 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 30
     outputs:
       parts: ${{ steps.p.outputs.parts }}
+      map: ${{ steps.p.outputs.map }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: 조각 목록
+      - name: 자르기 프로그램
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: 녹음을 1시간 조각으로 잘라 릴리스에 올리기
         id: p
         env:
-          PARTS: ${{ inputs.parts }}
+          SOURCE: ${{ inputs.source }}
           NAME: ${{ inputs.name }}
         run: |
           python3 - <<'EOF'
-          import json, os, re, sys
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          repo = os.environ['GITHUB_REPOSITORY']
           name = os.environ['NAME'].strip()
+          src = os.environ['SOURCE'].strip()
           if not name or '/' in name or '\\' in name or name.startswith('.') or '..' in name:
               sys.exit('::error::폴더 이름이 올바르지 않아요')
-          parts = json.loads(os.environ['PARTS'])
-          out = []
-          for i, (base, asset) in enumerate(sorted(parts.items())):
-              if not re.fullmatch(r'[0-9A-Za-z._-]+\.(mp3|m4a)', asset) or '/' in base or '\\' in base or base.startswith('.'):
-                  sys.exit(f'::error::조각 이름이 올바르지 않아요: {asset}')
-              out.append({'i': i, 'base': base, 'asset': asset})
-          if not out:
-              sys.exit('::error::조각이 없어요')
-          print(f'조각 {len(out)}개')
+          m = re.fullmatch(r'([0-9A-Za-z._-]+?)_src(?:_\d+)?\.(mp3|m4a|wav|aac|ogg|flac|opus|wma)', src)
+          if not m:
+              sys.exit('::error::녹음 파일 이름이 올바르지 않아요')
+          stem0 = m.group(1)
+          def run(*a):
+              subprocess.run(a, check=True)
+          have = {}
+          out = subprocess.run(['gh', 'api', f'repos/{repo}/releases/tags/lecture-audio', '--jq',
+                                '.assets[] | [.name, .size] | @tsv'], check=True, capture_output=True, text=True).stdout
+          for line in out.splitlines():
+              n, s = line.split('\t'); have[n] = int(s)
+          if src not in have:
+              sys.exit('::error::릴리스에 녹음이 없어요 (노트북에서 다시 올려 주세요)')
+          Path('in').mkdir(); Path('cut').mkdir()
+          run('gh', 'release', 'download', 'lecture-audio', '--repo', repo, '--pattern', src, '--dir', 'in')
+          run('ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', f'in/{src}', '-vn', '-ac', '1', '-ar', '16000',
+              '-b:a', '64k', '-f', 'segment', '-segment_time', '3600', '-reset_timestamps', '1', 'cut/p%02d.mp3')
+          cuts = sorted(Path('cut').glob('p*.mp3'))
+          if not cuts:
+              sys.exit('::error::녹음에서 소리를 뽑지 못했어요')
+          parts, mp = [], {}
+          for i, c in enumerate(cuts):
+              pn = c.stem[1:]
+              asset = f'{stem0}_p{pn}.mp3'; k = 1
+              while asset in have and have[asset] != c.stat().st_size:
+                  k += 1; asset = f'{stem0}_{k}_p{pn}.mp3'
+              if asset not in have:
+                  c.rename(c.with_name(asset))
+                  run('gh', 'release', 'upload', 'lecture-audio', str(c.with_name(asset)), '--repo', repo)
+                  have[asset] = c.with_name(asset).stat().st_size
+              base = f'{name}_part{pn}'
+              parts.append({'i': i, 'base': base, 'asset': asset}); mp[base] = asset
+              print(f'조각 {pn} → {asset}')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write('parts=' + json.dumps(out, ensure_ascii=False) + '\n')
+              f.write('parts=' + json.dumps(parts, ensure_ascii=False) + '\n')
+              f.write('map=' + json.dumps(mp, ensure_ascii=False) + '\n')
           EOF
 
   part:
@@ -135,7 +169,7 @@ jobs:
       - name: 전사본 넣기
         env:
           NAME: ${{ inputs.name }}
-          PARTS: ${{ inputs.parts }}
+          PARTS: ${{ needs.plan.outputs.map }}
         run: |
           python3 - <<'EOF'
           import json, os, shutil
@@ -178,6 +212,10 @@ jobs:
             sleep $((i * 10))
           done
           exit 1
+      - name: 올렸던 원본 녹음 지우기 (조각만 남김)
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: gh release delete-asset lecture-audio "$SOURCE" --repo "$GITHUB_REPOSITORY" -y || echo "원본 지우기 건너뜀"
       - name: 앱 수업 폴더로 넣기·녹음 내보내기
         run: |
           gh workflow run transcript-file.yml --repo "$GITHUB_REPOSITORY" --ref "${GITHUB_REF_NAME}"
