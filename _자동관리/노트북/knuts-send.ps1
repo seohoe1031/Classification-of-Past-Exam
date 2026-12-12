@@ -228,7 +228,7 @@ Write-Host ""
 Write-Host "■ 4/4  끝" -ForegroundColor Cyan
 Say ("  전사 시작 " + $sent + "개" + $(if ($failed -gt 0) { ", 실패 " + $failed + "개" } else { "" })) $(if ($failed -gt 0) { "Yellow" } else { "Green" })
 if ($sent -gt 0) {
-  Write-Host "  이제 노트북을 꺼도 돼요. 녹음은 조각마다 동시에 전사돼서, 1시간 녹음이면 약 30분 뒤 앱 수업 폴더에 들어와요." -ForegroundColor Green
+  Write-Host "  이제 노트북을 꺼도 돼요. 녹음은 조각마다 동시에 전사돼서, 1시간 녹음이면 20~40분 뒤 앱 수업 폴더에 들어와요." -ForegroundColor Green
   Write-Host "  원본 녹화·녹음 파일은 그대로 두었어요."
   Write-Host ("  진행 상황: https://github.com/" + $Repo + "/actions/workflows/transcribe.yml")
 }
