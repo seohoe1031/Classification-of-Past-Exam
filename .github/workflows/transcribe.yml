@@ -1,0 +1,184 @@
+# 노트북이 릴리스 lecture-audio 에 올린 강의 녹음 조각(1시간 MP3)을 GitHub 에서 전사한다.
+# 노트북의 「강의 올리기.bat」(knuts-send.ps1)이 녹음을 올린 뒤 이 워크플로를 시작한다.
+# 조각마다 따로(동시에) 전사 → 올리기/전사본/<폴더>/<조각>.srt + _음성.json 저장 → 「전사본 자동 분류」를 돌려 앱 수업 폴더로.
+# 저장소가 공개라 실행 기록도 공개다: 전사 글·용어 힌트는 로그에 찍지 않는다(whisper_srt.py 는 길이·시간만 출력).
+name: 강의 전사
+
+run-name: 전사 · ${{ inputs.name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: '전사본 폴더 이름 (예: 1211_01.1교시)'
+        required: true
+      parts:
+        description: '조각 → 릴리스 파일 (JSON, 예: {"1211_01_part00":"20261211_01_p00.mp3"})'
+        required: true
+      prompt:
+        description: '용어 힌트 (비우면 기본 힌트)'
+        required: false
+        default: ''
+      test_seconds:
+        description: '시험용: 앞 N초만 전사하고 저장하지 않음 (0 = 실제 전사)'
+        required: false
+        default: '0'
+      batch:
+        description: '묶음 전사 크기 (0 = 노트북과 같은 보통 전사)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: transcribe-${{ inputs.name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - name: 조각 목록
+        id: p
+        env:
+          PARTS: ${{ inputs.parts }}
+          NAME: ${{ inputs.name }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, sys
+          name = os.environ['NAME'].strip()
+          if not name or '/' in name or '\\' in name or name.startswith('.') or '..' in name:
+              sys.exit('::error::폴더 이름이 올바르지 않아요')
+          parts = json.loads(os.environ['PARTS'])
+          out = []
+          for i, (base, asset) in enumerate(sorted(parts.items())):
+              if not re.fullmatch(r'[0-9A-Za-z._-]+\.(mp3|m4a)', asset) or '/' in base or '\\' in base or base.startswith('.'):
+                  sys.exit(f'::error::조각 이름이 올바르지 않아요: {asset}')
+              out.append({'i': i, 'base': base, 'asset': asset})
+          if not out:
+              sys.exit('::error::조각이 없어요')
+          print(f'조각 {len(out)}개')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('parts=' + json.dumps(out, ensure_ascii=False) + '\n')
+          EOF
+
+  part:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.parts) }}
+    name: 조각 ${{ matrix.p.i }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          sparse-checkout: _자동관리/tools
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: 전사 프로그램 설치
+        run: python3 -m pip install -q faster-whisper==1.2.1
+      - name: 모델 캐시
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: whisper-large-v3-turbo-v1
+      - name: 녹음 받기
+        env:
+          ASSET: ${{ matrix.p.asset }}
+        run: |
+          mkdir -p in
+          gh release download lecture-audio --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir in --clobber
+          ls -la in
+      - name: 전사
+        env:
+          ASSET: ${{ matrix.p.asset }}
+          BASE: ${{ matrix.p.base }}
+          KNUTS_PROMPT: ${{ inputs.prompt }}
+          SECS: ${{ inputs.test_seconds }}
+          BATCH: ${{ inputs.batch }}
+        run: |
+          python3 _자동관리/tools/whisper_srt.py "in/$ASSET" "out/$BASE.srt" --seconds "${SECS:-0}" --batch "${BATCH:-0}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srt-${{ matrix.p.i }}
+          path: out/*.srt
+          retention-days: 1
+
+  save:
+    needs: [plan, part]
+    if: ${{ inputs.test_seconds == '0' || inputs.test_seconds == '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: srt-*
+          merge-multiple: true
+          path: srt
+      - name: 전사본 넣기
+        env:
+          NAME: ${{ inputs.name }}
+          PARTS: ${{ inputs.parts }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, shutil
+          from pathlib import Path
+          name = os.environ['NAME'].strip()
+          parts = json.loads(os.environ['PARTS'])
+          dest = Path('올리기/전사본') / name
+          dest.mkdir(parents=True, exist_ok=True)
+          man = dest / '_음성.json'
+          info = {'tag': 'lecture-audio', 'parts': {}}
+          if man.exists():
+              try:
+                  info = json.loads(man.read_text(encoding='utf-8-sig'))
+              except ValueError:
+                  pass
+          info.setdefault('parts', {})
+          n = 0
+          for base, asset in sorted(parts.items()):
+              src = Path('srt') / f'{base}.srt'
+              if not src.exists():
+                  raise SystemExit(f'::error::전사본이 없어요: 조각 {base}')
+              shutil.copyfile(src, dest / src.name)
+              info['parts'][base] = asset
+              n += 1
+          info['tag'] = info.get('tag') or 'lecture-audio'
+          man.write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(f'전사본 {n}개 → 올리기/전사본/{name}')
+          EOF
+      - name: 저장
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A 올리기/전사본
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "전사본 추가 (GitHub 전사) — $NAME"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+      - name: 앱 수업 폴더로 넣기·녹음 내보내기
+        run: |
+          gh workflow run transcript-file.yml --repo "$GITHUB_REPOSITORY" --ref "${GITHUB_REF_NAME}"
+          gh workflow run audio-pages.yml --repo "$GITHUB_REPOSITORY" --ref "${GITHUB_REF_NAME}"
