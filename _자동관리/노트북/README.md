@@ -6,11 +6,12 @@
 | 파일 | 하는 일 |
 |---|---|
 | `KNUTS 전사.bat` → `knuts-transcribe.ps1` | 녹음을 1시간 단위 MP3로 잘라 Whisper로 전사 → `전사본/<폴더>/…_part00.srt` + 자른 MP3 |
-| `강의 올리기.bat` → `knuts-send.ps1` | **(권장, 2026-12-12)** 녹음을 1시간 MP3로 잘라 릴리스 「강의 음성」에 올리고 GitHub 「강의 전사」(`.github/workflows/transcribe.yml`)를 시작 → GitHub가 조각마다 동시에 전사해 `올리기/전사본/<폴더>/` 에 넣고 앱 수업 폴더로 분류. 노트북은 올린 뒤 꺼도 됨. 원본 파일은 그대로 둠 |
+| `강의 올리기.bat`(zip 안에서는 `KNUTS-send.bat`) → `knuts-send.ps1` | **(권장, 2026-12-12)** 녹음 소리 파일(Audacity로 줄인 MP3 등)을 그대로 릴리스 「강의 음성」에 `…_src.mp3` 로 올리고 GitHub 「강의 전사」(`.github/workflows/transcribe.yml`)를 시작 → GitHub가 1시간 조각(`…_p00.mp3`)으로 잘라 올리고, 조각마다 동시에 전사해 `올리기/전사본/<폴더>/` 에 넣고 앱 수업 폴더로 분류, `_src` 는 지움. 노트북에 ffmpeg·Faster-Whisper 불필요(GitHub CLI만), 올린 뒤 꺼도 됨. 녹음 파일은 그대로 둠. 받기: `KNUTS-send.zip` |
 | `GitHub 올리기.bat` → `knuts-upload.ps1` | MP3를 릴리스 「강의 음성」에 올리고 → 전사본과 `_음성.json`(전사본↔MP3 연결)을 저장소 `올리기/전사본/` 에 올리고 → 노트북을 비움 |
 
 ## GitHub 전사 (`강의 올리기.bat`)
 
+- 영상(mp4)은 받지 않음 — Audacity로 소리만 뽑아 올림.
 - 설정은 노트북과 같음: 한국어, large-v3-turbo, CPU int8, `용어힌트.txt`(녹음 옆 또는 KNUTS 폴더, 300자까지), VAD.
 - 속도(2026-12-12 측정): 녹음 1분에 20~38초 → 1시간 조각 약 20~40분(GitHub 컴퓨터마다 다름). 조각들은 동시에 돌아서 3시간 녹음도 그 정도면 끝남.
 - 저장소가 공개라 실행 기록도 공개 → 전사 글·용어 힌트는 기록에 찍지 않음.
